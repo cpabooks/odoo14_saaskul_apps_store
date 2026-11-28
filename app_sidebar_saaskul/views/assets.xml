@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="assets_backend" inherit_id="web.assets_backend" name="App Sidebar Navigation CSS">
+        <xpath expr="." position="inside">
+            <link rel="stylesheet" type="text/scss"
+                  href="/app_sidebar_saaskul/static/src/scss/sidebar.scss"/>
+        </xpath>
+    </template>
+
+    <template id="assets_js" name="App Sidebar Navigation JS">
+        <script type="text/javascript"
+                src="/app_sidebar_saaskul/static/src/js/sidebar.js"/>
+    </template>
+
+    <template id="webclient_ccs_js" inherit_id="web.webclient_bootstrap" name="App Sidebar Navigation script">
+        <xpath expr="//t[@t-call-assets='web.assets_backend_prod_only']" position="after">
+            <t t-call-assets="app_sidebar_saaskul.assets_js" t-css="false"/>
+        </xpath>
+    </template>
+</odoo>
