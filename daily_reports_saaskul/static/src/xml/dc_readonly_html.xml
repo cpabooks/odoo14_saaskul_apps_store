@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="daily_reports_saaskul.DcReadonlyHtmlField">
+        <div class="o_field_dc_readonly_html o_readonly"><div class="dc_readonly_html" t-out="html"/></div>
+    </t>
+</templates>

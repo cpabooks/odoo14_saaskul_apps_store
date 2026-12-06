@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="daily_reports_saaskul.GoodsMovementDashboard">
+        <div class="gm_dashboard_root o_action h-100 overflow-auto" t-ref="root">
+            <style>
+                .gm_dashboard_root { background: linear-gradient(180deg, #f4efe5 0%, #fbf8f1 42%, #f2f5ef 100%); min-height: calc(100vh - 46px); padding: 24px; }
+                .gm_dashboard_container { margin: 0 auto; max-width: 1480px; }
+                .gm_hero, .gm_card, .gm_kpi_card { background: rgba(255,253,250,0.95); border-radius: 24px; box-shadow: 0 18px 30px rgba(35,49,63,0.08); border: 1px solid rgba(79,95,110,0.1); }
+                .gm_hero { background: linear-gradient(135deg, #24343e 0%, #2f5c56 55%, #406d63 100%); color: #fff; display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:24px; padding: 28px 32px; }
+                .gm_title { color:#f6d78e; font-size:34px; font-weight:700; margin:0; }
+                .gm_badge { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.18); border-radius: 999px; color:#fff; padding:10px 14px; font-size:13px; font-weight:600; }
+                .gm_run_date { align-items:center; background:#fff; border-radius:999px; color:#22313f; display:inline-flex; font-size:13px; font-weight:700; gap:8px; padding:8px 14px; }
+                .gm_run_date input { border:0; background:transparent; color:#22313f; font-weight:700; }
+                .gm_hero_tools { display:flex; flex-direction:column; align-items:flex-end; gap:12px; }
+                .gm_filter_actions { display:flex; gap:10px; margin-top:14px; }
+                .gm_filter_actions .btn { border-radius:999px; min-width:120px; }
+                .gm_card { padding:22px; margin-bottom:18px; }
+                .gm_kpi_grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:16px; margin:24px 0; }
+                .gm_kpi_card { padding:18px; }
+                .gm_kpi_label { color:#6f7b88; font-size:13px; }
+                .gm_kpi_value { color:#22313f; font-size:28px; font-weight:700; margin-top:6px; }
+                .gm_chart_wrap { height:320px; position:relative; }
+                .gm_table_wrap { overflow:auto; }
+                .gm_table { width:100%; border-collapse: collapse; }
+                .gm_table thead th { background:#fffdfa; border-bottom:1px solid #d7ddd4; color:#6f7b88; font-size:12px; font-weight:700; padding:12px 10px; text-transform:uppercase; }
+                .gm_table tbody td { border-bottom:1px solid rgba(79,95,110,0.08); color:#22313f; font-size:13px; padding:12px 10px; }
+                .gm_num { text-align:right; }
+                .gm_table_link { background:none; border:0; color:#22313f; font-weight:700; padding:0; }
+                .gm_empty { color:#6f7b88; padding:18px 10px; text-align:center; }
+                @media (max-width: 1080px) { .gm_kpi_grid { grid-template-columns:1fr; } .gm_hero { flex-direction:column; align-items:flex-start; } }
+            </style>
+            <div class="gm_dashboard_container">
+                <section class="gm_hero">
+                    <div>
+                        <h1 class="gm_title" id="gm_title">Goods Report</h1>
+                        <p>Monthly day-wise quantity from day 1 up to the selected date.</p>
+                    </div>
+                    <div class="gm_hero_tools">
+                        <label class="gm_run_date" for="gm_report_date">Run date
+                            <input id="gm_report_date" type="date"/>
+                        </label>
+                        <span class="gm_badge" id="gm_badge">-</span>
+                        <div class="gm_filter_actions">
+                            <button type="button" class="btn btn-primary gm_dashboard_apply">Apply</button>
+                            <button type="button" class="btn btn-secondary gm_dashboard_reset">Reset</button>
+                        </div>
+                    </div>
+                </section>
+                <section class="gm_kpi_grid">
+                    <article class="gm_kpi_card"><div class="gm_kpi_label">Items</div><div class="gm_kpi_value" id="gm_item_count">0</div></article>
+                    <article class="gm_kpi_card"><div class="gm_kpi_label">Total Qty</div><div class="gm_kpi_value" id="gm_total_qty">0</div></article>
+                    <article class="gm_kpi_card"><div class="gm_kpi_label">Average Qty</div><div class="gm_kpi_value" id="gm_avg_qty">0</div></article>
+                </section>
+                <section class="gm_card">
+                    <div class="gm_chart_wrap"><canvas id="gm_top_chart"/></div>
+                </section>
+                <section class="gm_card">
+                    <div class="gm_table_wrap">
+                        <table class="gm_table">
+                            <thead>
+                                <tr id="gm_header_row">
+                                    <th>Sr.</th>
+                                    <th>Item Code</th>
+                                    <th>Item Name</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gm_table_body"/>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </t>
+</templates>

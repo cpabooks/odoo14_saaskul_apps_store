@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rent_contract_company_rule" model="ir.rule">
+        <field name="name">Rent contract: selected companies only</field>
+        <field name="model_id" ref="model_rent_contract"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+    <record id="rent_property_location_company_rule" model="ir.rule">
+        <field name="name">Rent location: selected companies only</field>
+        <field name="model_id" ref="model_rent_property_location"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="global" eval="True"/>
+    </record>
+</odoo>

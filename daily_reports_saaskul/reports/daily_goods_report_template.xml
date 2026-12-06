@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="daily_goods_report_template">
+            <t t-call="web.html_container">
+                <div>
+                    <style>
+                        .report-container {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 20px 0;
+                        font-size: 12px;
+                        text-align: left;
+                        }
+                        .report-container thead tr {
+                        background-color: #f2f2f2;
+                        color: #333;
+                        font-weight: bold;
+                        }
+                        .report-container th, .report-container td {
+                        border: 1px solid #ddd;
+                        padding: 6px;
+                        font-size: 11px;
+                        }
+                        .right-align {
+                        text-align: right;
+                        }
+                        .total {
+                        background-color: #ddd;
+                        font-weight: 700;
+                        }
+                        h1 {
+                        width: 100%;
+                        text-align: center;
+                        border-bottom: 1px solid #000055;
+                        padding-bottom: 10px;
+                        font-size: 15px;
+                        }
+                    </style>
+
+                    <h1>
+                        <t t-esc="company"/>
+                    </h1>
+                    <h1>Daily Goods Report</h1>
+                    <p>
+                        Run Date:
+                        <t t-esc="report_date"/>
+                    </p>
+
+                    <table class="report-container">
+                        <thead>
+                            <tr>
+                                <th>Sr.</th>
+                                <th>Item Code</th>
+                                <th>Item Name</th>
+                                <th>Vendor</th>
+                                <th class="right-align">Opening Qty</th>
+                                <th class="right-align">Qty In Today <t t-esc="today_label"/></th>
+                                <th class="right-align">Qty Out Today <t t-esc="today_label"/></th>
+                                <th class="right-align">Qty Closing</th>
+                                <th>New Req.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="rows" t-as="row">
+                                <td t-attf-class="{{ 'total' if row['item_name'] == 'Total' else '' }}">
+                                    <t t-esc="row.get('sr_no') or ''"/>
+                                </td>
+                                <td t-attf-class="{{ 'total' if row['item_name'] == 'Total' else '' }}">
+                                    <t t-esc="row['item_code']"/>
+                                </td>
+                                <td t-attf-class="{{ 'total' if row['item_name'] == 'Total' else '' }}">
+                                    <t t-esc="row['item_name']"/>
+                                </td>
+                                <td t-attf-class="{{ 'total' if row['item_name'] == 'Total' else '' }}">
+                                    <t t-esc="row['vendor_name']"/>
+                                </td>
+                                <td t-attf-class="right-align {{ 'total' if row['item_name'] == 'Total' else '' }}">
+                                    <t t-if="row['opening_qty']">
+                                        <t t-esc="'{0:,.0f}'.format(row['opening_qty'])"/>
+                                    </t>
+                                </td>
+                                <td t-attf-class="right-align {{ 'total' if row['item_name'] == 'Total' else '' }}">
+                                    <t t-if="row['in_qty_today']">
+                                        <t t-esc="'{0:,.0f}'.format(row['in_qty_today'])"/>
+                                    </t>
+                                </td>
+                                <td t-attf-class="right-align {{ 'total' if row['item_name'] == 'Total' else '' }}">
+                                    <t t-if="row['qty_consumed']">
+                                        <t t-esc="'{0:,.0f}'.format(row['qty_consumed'])"/>
+                                    </t>
+                                </td>
+                                <td t-attf-class="right-align {{ 'total' if row['item_name'] == 'Total' else '' }}">
+                                    <t t-if="row['closing_qty']">
+                                        <t t-esc="'{0:,.0f}'.format(row['closing_qty'])"/>
+                                    </t>
+                                </td>
+                                <td t-attf-class="{{ 'total' if row['item_name'] == 'Total' else '' }}">
+                                    <t t-esc="row.get('req_for', '')"/>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </t>
+        </template>
+    </data>
+</odoo>

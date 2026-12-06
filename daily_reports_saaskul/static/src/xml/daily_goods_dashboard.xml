@@ -1,0 +1,659 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="daily_reports_saaskul.DailyGoodsDashboard">
+        <div class="dg_dashboard_root o_action h-100 overflow-auto" t-ref="root">
+            <style>
+                .dg_dashboard_root {
+                    --dg-ink: #22313f;
+                    --dg-muted: #6f7b88;
+                    --dg-line: #d7ddd4;
+                    --dg-accent: #2f7a72;
+                    --dg-danger: #b34b36;
+                    background:
+                        radial-gradient(circle at top right, rgba(221, 182, 111, 0.22), transparent 28%),
+                        linear-gradient(180deg, #f4efe5 0%, #fbf8f1 42%, #f2f5ef 100%);
+                    min-height: calc(100vh - 46px);
+                    overflow-x: hidden;
+                    overflow-y: auto;
+                    padding: 24px;
+                }
+                .dg_dashboard_container {
+                    margin: 0 auto;
+                    max-width: 1480px;
+                }
+                .dg_dashboard_hero,
+                .dg_filter_card,
+                .dg_tabs_card,
+                .dg_kpi_card,
+                .dg_card {
+                    border-radius: 24px;
+                    box-shadow: 0 18px 30px rgba(35, 49, 63, 0.08);
+                }
+                .dg_dashboard_hero {
+                    align-items: flex-end;
+                    background: linear-gradient(135deg, #24343e 0%, #2f5c56 55%, #406d63 100%);
+                    color: #fff;
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 20px;
+                    margin-bottom: 24px;
+                    overflow: hidden;
+                    padding: 28px 32px;
+                    position: relative;
+                }
+                .dg_dashboard_hero:after {
+                    background: radial-gradient(circle, rgba(221, 182, 111, 0.35), transparent 58%);
+                    content: "";
+                    height: 280px;
+                    position: absolute;
+                    right: -90px;
+                    top: -140px;
+                    width: 280px;
+                }
+                .dg_eyebrow {
+                    color: #f6d78e;
+                    font-size: 12px;
+                    font-weight: 700;
+                    letter-spacing: 0.18em;
+                    margin-bottom: 10px;
+                    text-transform: uppercase;
+                }
+                .dg_title {
+                    color: #f6d78e;
+                    font-size: 34px;
+                    font-weight: 700;
+                    letter-spacing: -0.03em;
+                    margin: 0;
+                }
+                .dg_subtitle {
+                    color: rgba(255, 255, 255, 0.82);
+                    font-size: 15px;
+                    margin: 10px 0 0;
+                    max-width: 760px;
+                }
+                .dg_hero_badges {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    justify-content: flex-end;
+                    position: relative;
+                    z-index: 1;
+                }
+                .dg_badge {
+                    background: rgba(255, 255, 255, 0.18);
+                    border: 1px solid rgba(255, 255, 255, 0.18);
+                    border-radius: 999px;
+                    color: #fff;
+                    display: inline-flex;
+                    font-size: 13px;
+                    font-weight: 600;
+                    padding: 10px 14px;
+                }
+                .dg_badge_muted {
+                    background: rgba(19, 28, 33, 0.22);
+                }
+                .dg_hero_tools {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: flex-end;
+                    gap: 12px;
+                    position: relative;
+                    z-index: 1;
+                }
+                .dg_run_date {
+                    align-items: center;
+                    background: #fff;
+                    border-radius: 999px;
+                    color: #22313f;
+                    display: inline-flex;
+                    font-size: 13px;
+                    font-weight: 700;
+                    gap: 8px;
+                    padding: 8px 14px;
+                }
+                .dg_run_date input {
+                    border: 0;
+                    color: #22313f;
+                    font-weight: 700;
+                    background: transparent;
+                }
+                .dg_filter_card,
+                .dg_tabs_card,
+                .dg_card,
+                .dg_kpi_card {
+                    background: rgba(255, 253, 250, 0.94);
+                    border: 1px solid rgba(79, 95, 110, 0.1);
+                }
+                .dg_filter_card,
+                .dg_card,
+                .dg_tabs_card {
+                    padding: 22px;
+                }
+                .dg_section_head h2,
+                .dg_card_head h3 {
+                    color: var(--dg-ink);
+                    font-size: 20px;
+                    font-weight: 700;
+                    margin: 0;
+                }
+                .dg_section_head p,
+                .dg_kpi_sub {
+                    color: var(--dg-muted);
+                    font-size: 13px;
+                    margin: 6px 0 0;
+                }
+                .dg_filter_grid,
+                .dg_kpi_grid,
+                .dg_split_grid {
+                    display: grid;
+                    gap: 16px;
+                }
+                .dg_filter_grid {
+                    grid-template-columns: repeat(4, minmax(0, 1fr));
+                }
+                .dg_filter_item {
+                    display: flex;
+                    flex-direction: column;
+                }
+                .dg_filter_item label {
+                    color: var(--dg-ink);
+                    font-size: 12px;
+                    font-weight: 700;
+                    margin-bottom: 8px;
+                    text-transform: uppercase;
+                }
+                .dg_filter_item .form-control {
+                    border: 1px solid rgba(79, 95, 110, 0.18);
+                    border-radius: 16px;
+                    box-shadow: none;
+                    height: 44px;
+                }
+                .dg_inline_input {
+                    border: 1px solid rgba(79, 95, 110, 0.18);
+                    border-radius: 10px;
+                    font-size: 12px;
+                    height: 32px;
+                    min-width: 92px;
+                    padding: 4px 8px;
+                }
+                .dg_filter_actions {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 10px;
+                    margin-top: 16px;
+                }
+                .dg_filter_actions .btn {
+                    border-radius: 999px;
+                    font-weight: 600;
+                    min-width: 120px;
+                    padding: 9px 16px;
+                }
+                .dg_filter_actions .btn-primary {
+                    background: var(--dg-accent);
+                    border-color: var(--dg-accent);
+                }
+                .dg_filter_actions .btn-secondary {
+                    background: #415f77;
+                    border-color: #415f77;
+                    color: #fff;
+                }
+                .dg_kpi_grid {
+                    grid-template-columns: repeat(4, minmax(0, 1fr));
+                    margin: 24px 0;
+                }
+                .dg_kpi_card {
+                    align-items: flex-start;
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 20px;
+                }
+                .dg_kpi_label {
+                    color: var(--dg-muted);
+                    font-size: 13px;
+                }
+                .dg_kpi_value {
+                    color: var(--dg-ink);
+                    font-size: 28px;
+                    font-weight: 700;
+                    letter-spacing: -0.03em;
+                    margin-top: 5px;
+                }
+                .dg_kpi_icon {
+                    align-items: center;
+                    border-radius: 18px;
+                    color: #fff;
+                    display: inline-flex;
+                    font-size: 18px;
+                    height: 48px;
+                    justify-content: center;
+                    width: 48px;
+                }
+                .dg_tone_amber { background: linear-gradient(135deg, #c96f3a, #e0a14f); }
+                .dg_tone_blue { background: linear-gradient(135deg, #476e8c, #6c92b0); }
+                .dg_tone_green { background: linear-gradient(135deg, #2f7a72, #56a08f); }
+                .dg_tone_ink { background: linear-gradient(135deg, #2f3f51, #59697c); }
+                .dg_card { margin-bottom: 18px; }
+                .dg_notebook {
+                    margin-top: 18px;
+                }
+                .dg_notebook .nav-tabs {
+                    border-bottom: 1px solid var(--dg-line);
+                    margin-bottom: 0;
+                }
+                .dg_notebook .nav-tabs .nav-link {
+                    background: rgba(255, 253, 250, 0.72);
+                    border: 1px solid rgba(79, 95, 110, 0.12);
+                    border-bottom: 0;
+                    border-radius: 14px 14px 0 0;
+                    color: var(--dg-muted);
+                    font-weight: 700;
+                    padding: 12px 18px;
+                }
+                .dg_notebook .nav-tabs .nav-link.active {
+                    background: #fffdfa;
+                    color: var(--dg-ink);
+                }
+                .dg_notebook_content {
+                    background: #fffdfa;
+                    border: 1px solid rgba(79, 95, 110, 0.12);
+                    border-top: 0;
+                    border-radius: 0 0 20px 20px;
+                    padding: 20px;
+                }
+                .dg_notebook_content .dg_table_wrap {
+                    margin-top: 0;
+                }
+                .dg_movement_header {
+                    align-items: center;
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 12px;
+                    margin-bottom: 18px;
+                }
+                .dg_movement_header h3 {
+                    color: var(--dg-ink);
+                    font-size: 20px;
+                    font-weight: 700;
+                    margin: 0;
+                }
+                .dg_movement_badge {
+                    background: rgba(47, 122, 114, 0.12);
+                    border-radius: 999px;
+                    color: var(--dg-accent);
+                    font-size: 12px;
+                    font-weight: 700;
+                    padding: 8px 12px;
+                }
+                .dg_movement_kpi_grid {
+                    display: grid;
+                    gap: 14px;
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                    margin-bottom: 18px;
+                }
+                .dg_movement_kpi {
+                    background: rgba(65, 95, 119, 0.06);
+                    border: 1px solid rgba(79, 95, 110, 0.08);
+                    border-radius: 14px;
+                    padding: 14px;
+                }
+                .dg_movement_kpi_label {
+                    color: var(--dg-muted);
+                    font-size: 12px;
+                    font-weight: 700;
+                    text-transform: uppercase;
+                }
+                .dg_movement_kpi_value {
+                    color: var(--dg-ink);
+                    font-size: 24px;
+                    font-weight: 700;
+                    margin-top: 5px;
+                }
+                .dg_movement_table_wrap {
+                    margin-top: 18px;
+                }
+                .dg_combined_kpi_grid {
+                    grid-template-columns: repeat(4, minmax(0, 1fr));
+                }
+                .dg_combined_table thead th {
+                    text-align: center;
+                    white-space: nowrap;
+                }
+                .dg_combined_table thead .dg_combined_static {
+                    vertical-align: middle;
+                }
+                .dg_combined_table tbody td {
+                    white-space: nowrap;
+                }
+                .dg_combined_table .dg_day_strip_odd {
+                    background: linear-gradient(180deg, #eef7f4 0%, #d8ece6 100%);
+                    box-shadow: inset 1px 0 rgba(255, 255, 255, 0.72), inset -1px 0 rgba(47, 122, 114, 0.12);
+                }
+                .dg_combined_table .dg_day_strip_even {
+                    background: linear-gradient(180deg, #fff6e6 0%, #f4dfb8 100%);
+                    box-shadow: inset 1px 0 rgba(255, 255, 255, 0.78), inset -1px 0 rgba(201, 111, 58, 0.13);
+                }
+                .dg_combined_table thead .dg_day_strip_odd {
+                    background: linear-gradient(180deg, #cfe9e0 0%, #9fcfbe 100%);
+                    color: #1f514c;
+                }
+                .dg_combined_table thead .dg_day_strip_even {
+                    background: linear-gradient(180deg, #f4d99c 0%, #d9ae5c 100%);
+                    color: #5b3d12;
+                }
+                .dg_combined_table tbody tr:hover .dg_day_strip_odd {
+                    background: linear-gradient(180deg, #e2f4ee 0%, #c6e5da 100%);
+                }
+                .dg_combined_table tbody tr:hover .dg_day_strip_even {
+                    background: linear-gradient(180deg, #fff0cf 0%, #edd094 100%);
+                }
+                .dg_card_head {
+                    align-items: center;
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 12px;
+                    margin-bottom: 14px;
+                }
+                .dg_chart_wrap {
+                    height: 340px;
+                    position: relative;
+                }
+                .dg_chart_wrap_short { height: 280px; }
+                .dg_chart_wrap_compact { height: 320px; }
+                .dg_split_grid { grid-template-columns: 1fr 1fr; }
+                .dg_chart_hidden { display: none !important; }
+                .dg_chart_message {
+                    align-items: center;
+                    color: var(--dg-muted);
+                    display: none;
+                    font-size: 14px;
+                    height: 100%;
+                    justify-content: center;
+                    text-align: center;
+                }
+                .dg_table_wrap { overflow-x: auto; }
+                .dg_table_wrap_scroll {
+                    max-height: 560px;
+                    overflow: auto;
+                }
+                .dg_table {
+                    border-collapse: collapse;
+                    min-width: 100%;
+                    width: 100%;
+                }
+                .dg_table thead th {
+                    position: sticky;
+                    top: 0;
+                    background: #fffdfa;
+                    z-index: 1;
+                }
+                .dg_table thead th {
+                    border-bottom: 1px solid var(--dg-line);
+                    color: var(--dg-muted);
+                    font-size: 12px;
+                    font-weight: 700;
+                    padding: 12px 10px;
+                    text-align: left;
+                    text-transform: uppercase;
+                }
+                .dg_table tbody td {
+                    border-bottom: 1px solid rgba(79, 95, 110, 0.08);
+                    color: var(--dg-ink);
+                    font-size: 13px;
+                    padding: 12px 10px;
+                }
+                .dg_table tbody tr:hover {
+                    background: rgba(221, 182, 111, 0.09);
+                }
+                .dg_num { text-align: right; }
+                .dg_table_link {
+                    background: none;
+                    border: 0;
+                    color: var(--dg-ink);
+                    font-weight: 700;
+                    padding: 0;
+                }
+                .dg_table_link:hover {
+                    color: var(--dg-accent);
+                    text-decoration: underline;
+                }
+                .dg_total_row td {
+                    background: rgba(65, 95, 119, 0.08);
+                    font-weight: 700;
+                }
+                .dg_empty_state {
+                    color: var(--dg-muted);
+                    padding: 18px 10px;
+                    text-align: center;
+                }
+                @media (max-width: 1080px) {
+                    .dg_dashboard_hero {
+                        align-items: flex-start;
+                        flex-direction: column;
+                    }
+                    .dg_kpi_grid,
+                    .dg_filter_grid,
+                    .dg_split_grid,
+                    .dg_movement_kpi_grid,
+                    .dg_combined_kpi_grid {
+                        grid-template-columns: 1fr;
+                    }
+                }
+            </style>
+            <div class="dg_dashboard_container">
+                <section class="dg_dashboard_hero">
+                    <div class="dg_hero_copy">
+                        <div class="dg_eyebrow">Daily Reports</div>
+                        <h1 class="dg_title">Daily Goods Dashboard</h1>
+                        <p class="dg_subtitle">
+                            Track current-month purchased quantities, review the last three days ending yesterday,
+                            and drill down to purchase entries item by item.
+                        </p>
+                    </div>
+                    <div class="dg_hero_tools">
+                        <label class="dg_run_date" for="dg_report_date">Run date
+                            <input id="dg_report_date" type="date"/>
+                        </label>
+                        <div class="dg_hero_badges">
+                            <span class="dg_badge" id="dg_last_days_badge">-</span>
+                            <span class="dg_badge dg_badge_muted">Purchase Monitoring</span>
+                            <span class="dg_badge dg_badge_muted">Entry Drilldown</span>
+                        </div>
+                        <div class="dg_filter_actions">
+                            <button type="button" class="btn btn-primary dg_dashboard_apply">Apply</button>
+                            <button type="button" class="btn btn-secondary dg_dashboard_reset">Reset</button>
+                            <button type="button" class="btn btn-default dg_dashboard_export_excel">Export Excel</button>
+                            <button type="button" class="btn btn-default dg_dashboard_export_pdf">Print PDF</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="dg_kpi_grid">
+                    <article class="dg_kpi_card">
+                        <div class="dg_kpi_text">
+                            <div class="dg_kpi_label">Purchased Last Month LM</div>
+                            <div class="dg_kpi_value" id="dg_lm_amount">AED 0</div>
+                            <div class="dg_kpi_sub" id="dg_lm_qty">QTY 0</div>
+                        </div>
+                        <div class="dg_kpi_icon dg_tone_amber"><i class="fa fa-cubes"/></div>
+                    </article>
+                    <article class="dg_kpi_card">
+                        <div class="dg_kpi_text">
+                            <div class="dg_kpi_label">Purchased Current Month CM</div>
+                            <div class="dg_kpi_value" id="dg_cm_amount">AED 0</div>
+                            <div class="dg_kpi_sub" id="dg_cm_qty">QTY 0</div>
+                        </div>
+                        <div class="dg_kpi_icon dg_tone_green"><i class="fa fa-line-chart"/></div>
+                    </article>
+                    <article class="dg_kpi_card">
+                        <div class="dg_kpi_text">
+                            <div class="dg_kpi_label">Purchase Amount Last 7 Days</div>
+                            <div class="dg_kpi_value" id="dg_last_7_amount">AED 0</div>
+                            <div class="dg_kpi_sub" id="dg_last_7_qty">QTY 0</div>
+                        </div>
+                        <div class="dg_kpi_icon dg_tone_ink"><i class="fa fa-calendar"/></div>
+                    </article>
+                    <article class="dg_kpi_card">
+                        <div class="dg_kpi_text">
+                            <div class="dg_kpi_label">Estimate Next 7 Days</div>
+                            <div class="dg_kpi_value" id="dg_next_7_amount">AED 0</div>
+                            <div class="dg_kpi_sub" id="dg_next_7_note">Based on last 15 days</div>
+                        </div>
+                        <div class="dg_kpi_icon dg_tone_blue"><i class="fa fa-area-chart"/></div>
+                    </article>
+                </section>
+
+                <section class="dg_tabs_card">
+                    <div class="dg_section_stack">
+                        <div class="dg_card">
+                            <div class="dg_card_head">
+                                <h3>Top 15 Items And Vendors By 30-Day Purchase Value</h3>
+                            </div>
+                            <div class="dg_split_grid">
+                                <div class="dg_chart_wrap dg_chart_wrap_compact">
+                                    <canvas id="dg_item_chart"/>
+                                </div>
+                                <div class="dg_chart_wrap dg_chart_wrap_compact">
+                                    <canvas id="dg_vendor_chart"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="dg_notebook o_notebook">
+                            <ul class="nav nav-tabs" role="tablist">
+                                <li class="nav-item">
+                                    <a class="nav-link dg_tab_link active" id="dg_good_details_tab" href="#dg_good_details_page" role="tab" aria-controls="dg_good_details_page" aria-selected="true">Good Details</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link dg_tab_link dg_report_tab" id="dg_goods_in_tab" href="#dg_goods_in_page" data-mode="in" role="tab" aria-controls="dg_goods_in_page" aria-selected="false">Run Goods In Report</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link dg_tab_link dg_report_tab" id="dg_goods_out_tab" href="#dg_goods_out_page" data-mode="out" role="tab" aria-controls="dg_goods_out_page" aria-selected="false">Run Goods Out Report</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link dg_tab_link dg_combined_report_tab" id="dg_goods_in_out_tab" href="#dg_goods_in_out_page" role="tab" aria-controls="dg_goods_in_out_page" aria-selected="false">Goods In/Out Report</a>
+                                </li>
+                            </ul>
+                            <div class="tab-content dg_notebook_content">
+                                <div class="tab-pane dg_tab_pane active show" id="dg_good_details_page" role="tabpanel" aria-labelledby="dg_good_details_tab">
+                                    <div class="dg_table_wrap dg_table_wrap_scroll">
+                                        <table class="dg_table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Sr.</th>
+                                                    <th>Item Code</th>
+                                                    <th>Item Name</th>
+                                                    <th>Vendor</th>
+                                                    <th>Opening Qty</th>
+                                                    <th id="dg_in_today">Qty In Today</th>
+                                                    <th id="dg_out_today">Qty Out Today</th>
+                                                    <th>Qty Closing</th>
+                                                    <th>New Req.</th>
+                                                    <th>Details</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="dg_table_body"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="tab-pane dg_tab_pane" id="dg_goods_in_page" role="tabpanel" aria-labelledby="dg_goods_in_tab">
+                                    <div class="dg_movement_header">
+                                        <h3 id="dg_movement_in_title">Goods In Report</h3>
+                                        <span class="dg_movement_badge" id="dg_movement_in_badge">-</span>
+                                    </div>
+                                    <div class="dg_movement_kpi_grid">
+                                        <div class="dg_movement_kpi">
+                                            <div class="dg_movement_kpi_label">Items</div>
+                                            <div class="dg_movement_kpi_value" id="dg_movement_in_items">0</div>
+                                        </div>
+                                        <div class="dg_movement_kpi">
+                                            <div class="dg_movement_kpi_label">Total Qty</div>
+                                            <div class="dg_movement_kpi_value" id="dg_movement_in_total">0</div>
+                                        </div>
+                                        <div class="dg_movement_kpi">
+                                            <div class="dg_movement_kpi_label">Average Qty</div>
+                                            <div class="dg_movement_kpi_value" id="dg_movement_in_avg">0</div>
+                                        </div>
+                                    </div>
+                                    <div class="dg_chart_wrap dg_chart_wrap_compact">
+                                        <canvas id="dg_movement_in_chart"/>
+                                    </div>
+                                    <div class="dg_table_wrap dg_movement_table_wrap">
+                                        <table class="dg_table">
+                                            <thead>
+                                                <tr id="dg_movement_in_header"></tr>
+                                            </thead>
+                                            <tbody id="dg_movement_in_body"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="tab-pane dg_tab_pane" id="dg_goods_out_page" role="tabpanel" aria-labelledby="dg_goods_out_tab">
+                                    <div class="dg_movement_header">
+                                        <h3 id="dg_movement_out_title">Goods Out Report</h3>
+                                        <span class="dg_movement_badge" id="dg_movement_out_badge">-</span>
+                                    </div>
+                                    <div class="dg_movement_kpi_grid">
+                                        <div class="dg_movement_kpi">
+                                            <div class="dg_movement_kpi_label">Items</div>
+                                            <div class="dg_movement_kpi_value" id="dg_movement_out_items">0</div>
+                                        </div>
+                                        <div class="dg_movement_kpi">
+                                            <div class="dg_movement_kpi_label">Total Qty</div>
+                                            <div class="dg_movement_kpi_value" id="dg_movement_out_total">0</div>
+                                        </div>
+                                        <div class="dg_movement_kpi">
+                                            <div class="dg_movement_kpi_label">Average Qty</div>
+                                            <div class="dg_movement_kpi_value" id="dg_movement_out_avg">0</div>
+                                        </div>
+                                    </div>
+                                    <div class="dg_chart_wrap dg_chart_wrap_compact">
+                                        <canvas id="dg_movement_out_chart"/>
+                                    </div>
+                                    <div class="dg_table_wrap dg_movement_table_wrap">
+                                        <table class="dg_table">
+                                            <thead>
+                                                <tr id="dg_movement_out_header"></tr>
+                                            </thead>
+                                            <tbody id="dg_movement_out_body"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="tab-pane dg_tab_pane" id="dg_goods_in_out_page" role="tabpanel" aria-labelledby="dg_goods_in_out_tab">
+                                    <div class="dg_movement_header">
+                                        <h3 id="dg_combined_title">Goods In/Out Report</h3>
+                                        <span class="dg_movement_badge" id="dg_combined_badge">-</span>
+                                    </div>
+                                    <div class="dg_movement_kpi_grid dg_combined_kpi_grid">
+                                        <div class="dg_movement_kpi">
+                                            <div class="dg_movement_kpi_label">Items</div>
+                                            <div class="dg_movement_kpi_value" id="dg_combined_items">0</div>
+                                        </div>
+                                        <div class="dg_movement_kpi">
+                                            <div class="dg_movement_kpi_label">Total In</div>
+                                            <div class="dg_movement_kpi_value" id="dg_combined_total_in">0</div>
+                                        </div>
+                                        <div class="dg_movement_kpi">
+                                            <div class="dg_movement_kpi_label">Total Out</div>
+                                            <div class="dg_movement_kpi_value" id="dg_combined_total_out">0</div>
+                                        </div>
+                                        <div class="dg_movement_kpi">
+                                            <div class="dg_movement_kpi_label">Closing Qty</div>
+                                            <div class="dg_movement_kpi_value" id="dg_combined_closing">0</div>
+                                        </div>
+                                    </div>
+                                    <div class="dg_table_wrap dg_movement_table_wrap">
+                                        <table class="dg_table dg_combined_table">
+                                            <thead>
+                                                <tr id="dg_combined_header_days"></tr>
+                                                <tr id="dg_combined_header_metrics"></tr>
+                                            </thead>
+                                            <tbody id="dg_combined_body"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+    <t t-name="daily_reports_saaskul.RentContractListButtons">
+        <button type="button" class="btn btn-secondary o_rent_location_club" t-on-click="onRentLocationClub" t-esc="rentClubLabel"/>
+        <button type="button" class="btn btn-secondary o_rent_expense_prepaid" t-on-click="onRentExpensePrepaid">Expenses &amp; Prepaid</button>
+    </t>
+</templates>
