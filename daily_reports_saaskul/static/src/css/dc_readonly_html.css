@@ -1,0 +1,10 @@
+/* Host for Daily Control Report HTML previews */
+.o_form_view .o_field_dc_readonly_html,
+.o_form_view .dc_readonly_html {
+    display: block;
+    width: 100%;
+}
+.o_form_view .o_rc_prepaid {
+    overflow-x: auto;
+    max-width: 100%;
+}

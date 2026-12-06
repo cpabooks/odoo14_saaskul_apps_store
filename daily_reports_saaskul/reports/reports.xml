@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <data>
+        <record id="action_daily_control_report_pdf" model="ir.actions.report">
+            <field name="name">Daily Control Report</field>
+            <field name="model">daily.control.report.wizard</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">daily_reports_saaskul.daily_control_report_template</field>
+            <field name="report_file">daily_reports_saaskul.daily_control_report_template</field>
+            <field name="binding_type">report</field>
+        </record>
+
+        <record id="daily_invoice_report" model="ir.actions.report">
+            <field name="name">daily_reports_saaskul.daily_invoice_report</field>
+            <field name="model">daily.invoice.report</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">daily_reports_saaskul.daily_invoice_report_template</field>
+            <field name="report_file">daily_reports_saaskul.daily_invoice_report_template</field>
+            <field name="binding_type">report</field>
+        </record>
+
+        <record id="daily_goods_report_action" model="ir.actions.report">
+            <field name="name">daily_reports_saaskul.daily_goods_report</field>
+            <field name="model">daily.goods.report</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">daily_reports_saaskul.daily_goods_report_template</field>
+            <field name="report_file">daily_reports_saaskul.daily_goods_report_template</field>
+            <field name="binding_type">report</field>
+        </record>
+
+        <record id="daily_transaction_report" model="ir.actions.report">
+            <field name="name">daily_reports_saaskul.daily_transaction_report</field>
+            <field name="model">daily.transaction.report</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">daily_reports_saaskul.daily_transaction_report_template</field>
+            <field name="report_file">daily_reports_saaskul.daily_transaction_report_template</field>
+            <field name="binding_type">report</field>
+        </record>
+
+        <record id="daily_sales_analysis_report" model="ir.actions.report">
+            <field name="name">daily_reports_saaskul.daily_transaction_report</field>
+            <field name="model">daily.transaction.report</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">daily_reports_saaskul.daily_sales_analysis</field>
+            <field name="report_file">daily_reports_saaskul.daily_sales_analysis</field>
+            <field name="binding_type">report</field>
+        </record>
+
+        <record id="rent_contract_report" model="ir.actions.report">
+            <field name="name">daily_reports_saaskul.rent_contract_report</field>
+            <field name="model">rent.contract</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">daily_reports_saaskul.rent_contract_report_template</field>
+            <field name="report_file">daily_reports_saaskul.rent_contract_report_template</field>
+            <field name="binding_type">report</field>
+        </record>
+    </data>
+</odoo>

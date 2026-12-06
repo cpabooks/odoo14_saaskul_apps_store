@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_rent_expense_prepaid_wizard" model="ir.ui.view">
+        <field name="name">rent.expense.prepaid.wizard.form</field>
+        <field name="model">rent.expense.prepaid.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Expenses &amp; Prepaid">
+                <field name="company_id" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="year"/>
+                        <button name="action_export_excel" type="object"
+                                string="EXPORT to excel" class="btn-primary"/>
+                    </group>
+                    <group>
+                        <field name="shop_rent_account_id"/>
+                        <field name="prepaid_account_id"/>
+                        <field name="accrued_account_id"/>
+                    </group>
+                </group>
+                <field name="html_table" widget="dc_readonly_html" nolabel="1" readonly="1"/>
+                <footer>
+                    <button string="Close" special="cancel" class="btn-secondary"/>
+                    <button name="action_refresh" type="object" string="Refresh" class="btn-primary"/>
+                    <button name="action_pass_rent_jv" type="object" string="Pass Rent JV" class="btn-primary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

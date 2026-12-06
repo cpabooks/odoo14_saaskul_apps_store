@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="daily_control_report_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wizard">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: Arial, sans-serif;">
+                        <div style="font-size:18px;font-weight:700;color:#22313c;margin-bottom:6px;">
+                            <t t-esc="report['title']"/>
+                        </div>
+                        <div style="font-size:11px;color:#5c6b77;margin-bottom:12px;">
+                            <div><strong>Company:</strong> <t t-esc="report['company_names']"/></div>
+                            <div t-if="report['branch_name']"><strong>Branch:</strong> <t t-esc="report['branch_name']"/></div>
+                            <div><strong>Period:</strong> <t t-esc="report['period_label']"/></div>
+                            <div><strong>Source:</strong> <t t-esc="report['source_note']"/></div>
+                        </div>
+                        <div>
+                            <t t-raw="report['chart_html']"/>
+                        </div>
+                        <div style="page-break-inside: avoid; margin-top: 16px;">
+                            <h3 style="font-size:14px;color:#2d4457;margin:0 0 6px;">Table 1. Cash Summary Report</h3>
+                            <t t-raw="report['cash_summary_html']"/>
+                        </div>
+                        <div style="page-break-before: always; margin-top: 16px;">
+                            <h3 style="font-size:14px;color:#2d4457;margin:0 0 6px;">Table 2. Daily Transactions Summary Report</h3>
+                            <t t-raw="report['summary_html']"/>
+                        </div>
+                        <div style="page-break-before: always; margin-top: 16px;">
+                            <h3 style="font-size:14px;color:#2d4457;margin:0 0 6px;">Table 3. Day Transaction Report</h3>
+                            <t t-raw="report['transaction_html']"/>
+                        </div>
+                        <div style="page-break-before: always; margin-top: 16px;">
+                            <h3 style="font-size:14px;color:#2d4457;margin:0 0 6px;">Table 4. Daily Sales Analysis Report</h3>
+                            <t t-raw="report['analysis_html']"/>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
