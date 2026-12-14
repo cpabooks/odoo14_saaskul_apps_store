@@ -8,8 +8,8 @@
     "website": "https://saaskul.com",
     "live_test_url": "https://saaskul.com/contactus?name=Live%20Preview%20-%20Budget%20Planner",
     "support": "info.cpabooks@gmail.com",
-    "license": "LGPL-3",
-    "price": 0,
+    "license": "OPL-1",
+    "price": 19.00,
     "currency": "USD",
     "depends": ["base", "mail", "account", "project"],
     "data": [
