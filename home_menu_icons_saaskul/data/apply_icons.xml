@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Runs on every install/upgrade of this module — re-hits all mapped icons. -->
+    <data>
+        <function model="ir.ui.menu" name="apply_home_menu_icons_saaskul"/>
+    </data>
+</odoo>
