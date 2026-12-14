@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="assets_backend" inherit_id="web.assets_backend" name="Budget Forecast Planner Assets">
+        <xpath expr="." position="inside">
+            <link rel="stylesheet" type="text/css" href="/budget_planner_saaskul/static/src/css/erp_budget.css"/>
+            <script type="text/javascript" src="/budget_planner_saaskul/static/src/js/erp_budget_tab_tools.js"/>
+            <script type="text/javascript" src="/budget_planner_saaskul/static/src/js/number_trim.js"/>
+            <script type="text/javascript" src="/budget_planner_saaskul/static/src/js/tally_readonly_html.js"/>
+            <script type="text/javascript" src="/budget_planner_saaskul/static/src/js/budget_month_order.js"/>
+            <script type="text/javascript" src="/budget_planner_saaskul/static/src/js/budget_section_movable.js"/>
+            <script type="text/javascript" src="/budget_planner_saaskul/static/src/js/budget_amc_search.js"/>
+            <script type="text/javascript" src="/budget_planner_saaskul/static/src/js/budget_cell_notes.js"/>
+            <script type="text/javascript" src="/budget_planner_saaskul/static/src/js/forecast_list_renderer.js"/>
+            <script type="text/javascript" src="/budget_planner_saaskul/static/src/js/forecast_payment_plan_task_open.js"/>
+            <script type="text/javascript" src="/budget_planner_saaskul/static/src/js/mis_budget_form_state.js"/>
+            <script type="text/javascript" src="/budget_planner_saaskul/static/src/js/budget_line_actions.js"/>
+        </xpath>
+    </template>
+</odoo>
