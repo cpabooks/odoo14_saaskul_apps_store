@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="crm_enquiry_saaskul.Dashboard">
+        <div class="o_crm_enq">
+            <div class="o_crm_enq_head">
+                <h2>Enquiry Dashboard</h2>
+                <div class="o_crm_enq_tools">
+                    <select class="form-control o_enq_unit" aria-label="Business unit">
+                        <option value="">All Business Units</option>
+                        <option t-foreach="data.units" t-as="unit" t-att-value="unit.id" t-att-selected="widget.unit === unit.id ? 'selected' : undefined" t-esc="unit.name"/>
+                    </select>
+                    <div class="btn-group">
+                        <button t-foreach="widget.periods" t-as="period" type="button" t-att-data-period="period[0]"
+                                t-att-class="'btn o_enq_period ' + (widget.period === period[0] ? 'btn-primary' : 'btn-secondary')" t-esc="period[1]"/>
+                    </div>
+                    <button type="button" class="btn btn-primary o_enq_go" data-action="action_enquiry_all">Open Enquiries</button>
+                    <button type="button" class="btn btn-secondary o_enq_go" data-action="action_enquiry_import"><i class="fa fa-upload"/> Import Excel</button>
+                    <button type="button" class="btn btn-secondary o_enq_call" data-method="action_download_all_sheets"><i class="fa fa-files-o"/> Download Excel</button>
+                    <t t-if="data.manager">
+                        <button t-if="!data.samples" type="button" class="btn btn-secondary o_enq_call" data-method="action_load_enquiry_demo"><i class="fa fa-magic"/> Load Samples</button>
+                        <button t-if="data.samples" type="button" class="btn btn-secondary o_enq_call" data-method="action_remove_enquiry_demo"
+                                data-confirm="The sample enquiries and their estimations, quotations and projects are deleted. Your own enquiries stay."><i class="fa fa-trash-o"/> Remove Samples</button>
+                    </t>
+                </div>
+            </div>
+
+            <div class="o_crm_enq_kpis">
+                <div t-foreach="data.kpis" t-as="kpi" class="o_crm_enq_kpibox">
+                    <button type="button" t-att-class="'o_crm_enq_kpi o_enq_open o_kpi_' + kpi.key" t-att-data-title="kpi.name" t-att-data-domain="JSON.stringify(kpi.domain)">
+                        <span class="o_kpi_name"><i t-att-class="'fa ' + kpi.icon"/> <t t-esc="kpi.name"/></span>
+                        <strong t-esc="kpi.count"/>
+                        <span t-foreach="kpi.amounts" t-as="entry" class="o_kpi_amount" t-esc="widget.amount(entry)"/>
+                    </button>
+                    <button t-if="kpi.key === 'all'" type="button" class="o_crm_enq_mailbox o_enq_open" title="Enquiries created from the enquiry email"
+                            data-title="Enquiries From Email" t-att-data-domain="JSON.stringify(data.from_email.domain)">
+                        <b t-esc="data.from_email.count"/><span><i class="fa fa-envelope"/> From Email</span>
+                    </button>
+                </div>
+            </div>
+
+            <button t-if="data.approvals.count" type="button" class="o_crm_enq_notice o_enq_go" data-action="action_estimation_approval">
+                <i class="fa fa-check-square-o"/> <t t-esc="data.approvals.count"/> budget sheet(s) waiting for approval
+            </button>
+
+            <div class="o_crm_enq_grid">
+                <section>
+                    <h3>Pipeline by Stage</h3>
+                    <button t-foreach="data.stages" t-as="row" type="button" class="o_crm_enq_bar o_enq_open" t-att-data-title="row.name" t-att-data-domain="JSON.stringify(row.domain)">
+                        <span t-esc="row.name"/><div><i t-att-style="'width:' + widget.share(data.stages, row, 0) + '%'"/></div><b t-esc="row.count"/>
+                    </button>
+                </section>
+                <section>
+                    <h3>Enquiries Received by Month</h3>
+                    <div t-if="data.months.length" class="o_crm_enq_months">
+                        <button t-foreach="data.months" t-as="row" type="button" class="o_enq_open" t-att-data-title="row.name" t-att-data-domain="JSON.stringify(row.domain)">
+                            <b t-esc="row.count"/><div><i t-att-style="'height:' + widget.share(data.months, row, 2) + '%'"/></div><span t-esc="row.name"/>
+                        </button>
+                    </div>
+                    <p t-else="" class="text-muted">No enquiry with a received date.</p>
+                </section>
+                <section t-foreach="widget.blocks" t-as="block">
+                    <h3 t-esc="block[1]"/>
+                    <table t-if="data[block[0]].length">
+                        <thead><tr><th t-esc="block[2]"/><th>Enquiries</th><th>Won</th><th>Won %</th><th>Amount</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="data[block[0]]" t-as="row" class="o_enq_open" tabindex="0" t-att-data-title="row.name" t-att-data-domain="JSON.stringify(row.domain)">
+                                <td t-esc="row.name"/><td t-esc="row.count"/><td t-esc="row.won"/>
+                                <td t-esc="row.rate === false ? '-' : row.rate + '%'"/>
+                                <td><div t-foreach="row.amounts" t-as="entry" t-esc="widget.amount(entry)"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p t-else="" class="text-muted">No enquiry yet.</p>
+                </section>
+                <section>
+                    <h3>Next Deadlines</h3>
+                    <table t-if="data.deadlines.length">
+                        <thead><tr><th>Project</th><th>Customer</th><th>Deadline</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="data.deadlines" t-as="row" class="o_enq_lead" tabindex="0" t-att-data-id="row.id">
+                                <td t-esc="row.name"/><td t-esc="row.customer"/>
+                                <td><t t-esc="row.date"/> <small t-esc="row.days === 0 ? 'today' : 'in ' + row.days + ' days'"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p t-else="" class="text-muted">No open deadline.</p>
+                </section>
+            </div>
+        </div>
+    </t>
+    <t t-name="crm_enquiry_saaskul.Copy">
+        <button type="button" class="btn btn-secondary o_enq_copy"><i class="fa fa-clone mr-1"/> <t t-esc="widget.mode === 'image' ? 'Copy Image' : 'Copy Email'"/></button>
+    </t>
+</templates>

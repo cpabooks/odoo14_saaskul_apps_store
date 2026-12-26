@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_business_unit_list" model="ir.ui.view">
+        <field name="name">enquiry.business.unit.list</field>
+        <field name="model">enquiry.business.unit</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="manager_name"/>
+                <field name="manager_title"/>
+                <field name="enquiry_count" string="Enquiries"/>
+                <field name="estimation_count" string="Estimations"/>
+                <field name="project_count" string="Projects"/>
+            </tree>
+        </field>
+    </record>
+    <record id="view_business_unit_form" model="ir.ui.view">
+        <field name="name">enquiry.business.unit.form</field>
+        <field name="model">enquiry.business.unit</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_new_project" type="object" string="New Project" class="btn-primary" groups="project.group_project_manager" attrs="{'invisible': [('id', '=', False)]}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_enquiries" type="object" class="oe_stat_button" icon="fa-inbox">
+                            <field name="enquiry_count" widget="statinfo" string="Enquiries"/>
+                        </button>
+                        <button name="action_open_estimations" type="object" class="oe_stat_button" icon="fa-calculator">
+                            <field name="estimation_count" widget="statinfo" string="Estimations"/>
+                        </button>
+                        <button name="action_open_projects" type="object" class="oe_stat_button" icon="fa-folder-open">
+                            <field name="project_count" widget="statinfo" string="Projects"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '!=', False)]}"/>
+                    <field name="active" invisible="1"/><field name="id" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="company_id"/>
+                        </group>
+                        <group>
+                            <field name="manager_name"/>
+                            <field name="manager_title"/>
+                            <field name="manager_user_id" domain="[('share', '=', False)]"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_business_unit_kanban" model="ir.ui.view">
+        <field name="name">enquiry.business.unit.kanban</field>
+        <field name="model">enquiry.business.unit</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="company_id" group_create="0" records_draggable="0">
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="h4"><field name="display_name"/></div>
+                            <div class="text-muted mb-2"><field name="manager_name"/></div>
+                            <button name="action_open_projects" type="object" class="btn btn-primary btn-sm">Projects <field name="project_count"/></button>
+                            <button name="action_open_enquiries" type="object" class="btn btn-secondary btn-sm">Enquiries <field name="enquiry_count"/></button>
+                            <button name="action_open_estimations" type="object" class="btn btn-secondary btn-sm">Estimations <field name="estimation_count"/></button>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="action_business_unit" model="ir.actions.act_window">
+        <field name="name">Business Units</field>
+        <field name="res_model">enquiry.business.unit</field>
+        <field name="view_mode">kanban,tree,form</field>
+    </record>
+
+    <record id="view_enquiry_sheet_list" model="ir.ui.view">
+        <field name="name">enquiry.sheet.list</field>
+        <field name="model">enquiry.sheet</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="ref_code"/>
+                <field name="company_id"/>
+                <field name="business_unit_id"/>
+                <field name="estimation_type"/>
+                <field name="keywords"/>
+                <field name="layout" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_enquiry_sheet" model="ir.actions.act_window">
+        <field name="name">Enquiry Sheets</field>
+        <field name="res_model">enquiry.sheet</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="view_enquiry_salesperson_list" model="ir.ui.view">
+        <field name="name">enquiry.salesperson.list</field>
+        <field name="model">enquiry.salesperson</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="active" widget="boolean_toggle"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_enquiry_salesperson" model="ir.actions.act_window">
+        <field name="name">Sales Persons</field>
+        <field name="res_model">enquiry.salesperson</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <record id="view_door_rate_form" model="ir.ui.view">
+        <field name="name">enquiry.door.rate.form</field>
+        <field name="model">enquiry.door.rate</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_update_from_standard" type="object" string="Copy Standard Prices Again" confirm="The rates, options and hardware of this estimation are replaced by today's standard price book." attrs="{'invisible': ['|', ('is_standard', '!=', False), ('id', '=', False)]}"/>
+                </header>
+                <sheet>
+                    <field name="estimation_ids" invisible="1"/><field name="id" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group><field name="is_standard"/></group>
+                        <group><field name="company_id" placeholder="All companies"/></group>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                    <notebook>
+                        <page string="Material Rates" name="material">
+                            <group>
+                                <group string="Material prices">
+                                    <field name="gi"/><field name="powder"/><field name="reinforcement"/>
+                                    <field name="honeycomb"/><field name="glue"/><field name="rockwool"/>
+                                    <field name="polyurethane"/><field name="consumables"/><field name="caps"/>
+                                </group>
+                                <group string="Fixed quantities">
+                                    <field name="density"/><field name="honeycomb_area"/><field name="glue_per_sqm"/>
+                                    <field name="caps_qty"/><field name="reinf_frame"/><field name="reinf_leaf"/>
+                                    <field name="powder_leaf"/><field name="powder_frame"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Pricing" name="pricing">
+                            <group>
+                                <group string="Method">
+                                    <field name="method" widget="radio"/>
+                                    <field name="rounding"/>
+                                </group>
+                                <group string="Labels, delivery, installation">
+                                    <field name="fire_label"/><field name="delivery"/>
+                                    <field name="install_single"/><field name="install_double"/>
+                                </group>
+                                <group string="Cost-plus" attrs="{'invisible': [('method', '!=', 'cost_plus')]}">
+                                    <field name="door_overhead" widget="percentage"/><field name="door_margin" widget="percentage"/>
+                                    <field name="hw_overhead" widget="percentage"/><field name="hw_margin" widget="percentage"/>
+                                </group>
+                                <group string="Divisor method" attrs="{'invisible': [('method', '!=', 'template')]}">
+                                    <field name="door_divisor"/><field name="hw_divisor"/><field name="uplift"/>
+                                    <field name="frame_addon_lm"/><field name="set_addon"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Hardware" name="hardware">
+                            <separator string="Hardware sets"/>
+                            <field name="hardware_set_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/><field name="name"/><field name="cost"/><field name="price"/>
+                                </tree>
+                            </field>
+                            <separator string="Hardware items (cost)"/>
+                            <field name="hardware_ids">
+                                <tree editable="bottom" limit="100">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="hs_ref"/><field name="description"/><field name="model_code"/>
+                                    <field name="brand" optional="hide"/><field name="qty"/><field name="unit"/>
+                                    <field name="finish" optional="show"/><field name="unit_cost"/><field name="line_cost"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Frames and Options" name="options">
+                            <p class="text-muted">
+                                Frame: profile in mm without the jamb. Infill: labour per leaf. STC: cost per door set.
+                                Vision panel: selling price per leaf. Fire rating: extra selling price per door set.
+                            </p>
+                            <field name="option_ids">
+                                <tree editable="bottom" limit="100">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="kind"/><field name="code"/><field name="name"/><field name="value"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Coil and Geometry" name="geometry">
+                            <group>
+                                <group>
+                                    <field name="coil_a"/><field name="coil_b"/><field name="sheet_allowance"/>
+                                    <field name="leaf_bend"/><field name="frame_stop"/>
+                                </group>
+                                <group>
+                                    <field name="clear_single"/><field name="clear_double"/><field name="leaf_w_single"/>
+                                    <field name="leaf_w_double"/><field name="leaf_h"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_door_rate_list" model="ir.ui.view">
+        <field name="name">enquiry.door.rate.list</field>
+        <field name="model">enquiry.door.rate</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/><field name="company_id"/><field name="method"/>
+                <field name="gi"/><field name="powder"/><field name="rockwool"/><field name="write_date"/>
+            </tree>
+        </field>
+    </record>
+    <record id="action_door_rate" model="ir.actions.act_window">
+        <field name="name">Standard Door Rates</field>
+        <field name="res_model">enquiry.door.rate</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('is_standard', '=', True)]</field>
+        <field name="context">{'default_is_standard': True}</field>
+    </record>
+</odoo>

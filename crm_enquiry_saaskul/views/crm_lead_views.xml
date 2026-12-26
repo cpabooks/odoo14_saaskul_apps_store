@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_enquiry_search" model="ir.ui.view">
+        <field name="name">crm.lead.enquiry.search</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Enquiry" filter_domain="['|', '|', '|', '|', ('project_name', 'ilike', self), ('name', 'ilike', self), ('partner_id', 'ilike', self), ('enquiry_ref', 'ilike', self), ('quotation_ref', 'ilike', self)]"/>
+                <field name="enquiry_ref"/>
+                <field name="quotation_ref"/>
+                <field name="partner_id"/>
+                <field name="sales_person_id"/>
+                <field name="work_category"/>
+                <field name="project_location"/>
+                <field name="enquiry_status"/>
+                <filter name="unquoted" string="Pending Quotation" domain="[('quotation_date', '=', False), ('quotation_ref', '=', False), ('stage_id.is_won', '=', False), ('stage_id.fold', '=', False)]"/>
+                <filter name="quoted" string="Quoted" domain="['|', ('quotation_date', '!=', False), ('quotation_ref', '!=', False)]"/>
+                <filter name="won" string="Won / LPO" domain="[('stage_id.is_won', '=', True)]"/>
+                <separator/>
+                <filter name="jih" string="Job in Hand" domain="[('tender_type', '=', 'jih')]"/>
+                <filter name="tender" string="Tender" domain="[('tender_type', '=', 'tender')]"/>
+                <separator/>
+                <filter name="from_email" string="From Email" domain="[('from_email', '=', True)]"/>
+                <separator/>
+                <filter name="receive_date" string="Received" date="receive_date"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_stage" string="Stage" context="{'group_by': 'stage_id'}"/>
+                    <filter name="group_unit" string="Business Unit" context="{'group_by': 'business_unit_id'}"/>
+                    <filter name="group_sheet" string="Enquiry Sheet" context="{'group_by': 'enquiry_sheet_id'}"/>
+                    <filter name="group_sales" string="Sales" context="{'group_by': 'sales_person_id'}"/>
+                    <filter name="group_customer" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'enquiry_status'}"/>
+                    <filter name="group_class" string="Classification" context="{'group_by': 'classification'}"/>
+                    <filter name="group_month" string="Received Month" context="{'group_by': 'receive_date:month'}"/>
+                </group>
+                <searchpanel>
+                    <field name="enquiry_sheet_id" icon="fa-table" enable_counters="1"/>
+                    <field name="stage_id" icon="fa-flag" select="multi" enable_counters="1"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_enquiry_list" model="ir.ui.view">
+        <field name="name">crm.lead.enquiry.list</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <tree default_order="receive_date desc, id desc" decoration-muted="probability == 0 and stage_id == %(stage_lost)d">
+                <header>
+                    <button name="action_download_sheet" type="object" string="Download Excel" icon="fa-file-excel-o"/>
+                </header>
+                <field name="classification" string="Class" optional="show" width="60px"/>
+                <field name="enquiry_ref" width="190px"/>
+                <field name="sales_person_id" optional="show"/>
+                <field name="receive_date" optional="show"/>
+                <field name="enquiry_deadline" optional="show" widget="remaining_days" attrs="{'invisible': ['|', ('quotation_date', '!=', False), ('quotation_ref', '!=', False)]}"/>
+                <field name="partner_id" string="Customer Name" width="230px"/>
+                <button name="action_enquiry_whatsapp" type="object" string="WhatsApp" icon="fa-whatsapp" class="o_enq_wa" title="Send WhatsApp to the client"/>
+                <button name="action_enquiry_email" type="object" string="Email" icon="fa-envelope" class="o_enq_mail" title="Send email to the client"/>
+                <field name="enquiry_whatsapp_count" string="WA" optional="show" width="50px"/>
+                <field name="enquiry_email_count" string="Emails" optional="show" width="65px"/>
+                <field name="project_name" width="260px"/>
+                <field name="project_location" optional="show"/>
+                <field name="work_category" optional="show"/>
+                <field name="contact_name" string="Contact Person" optional="hide"/>
+                <field name="phone" string="Contact Number" optional="hide"/>
+                <field name="tender_type" optional="show"/>
+                <field name="quotation_ref" optional="show" width="190px"/>
+                <field name="company_currency" invisible="1"/>
+                <field name="expected_revenue" string="Amount" widget="monetary" options="{'currency_field': 'company_currency'}"/>
+                <field name="quotation_date" optional="show"/>
+                <field name="enquiry_status" optional="show"/>
+                <field name="stage_id" widget="badge" optional="show"/>
+                <field name="business_unit_id" optional="hide"/>
+                <field name="enquiry_sheet_id" optional="hide"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+                <field name="probability" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_enquiry_form" model="ir.ui.view">
+        <field name="name">crm.lead.enquiry.form</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Enquiry">
+                <header>
+                    <button name="action_create_estimation" type="object" string="Create Estimation" class="btn-primary" attrs="{'invisible': [('estimation_count', '!=', 0)]}"/>
+                    <button name="action_create_estimation" type="object" string="New Estimation" attrs="{'invisible': [('estimation_count', '=', 0)]}"/>
+                    <button name="action_enquiry_email" type="object" string="Send Email" icon="fa-envelope" class="o_enq_mail_btn" attrs="{'invisible': [('id', '=', False)]}"/>
+                    <button name="action_enquiry_whatsapp" type="object" string="WhatsApp" icon="fa-whatsapp" class="o_enq_wa_btn" attrs="{'invisible': [('id', '=', False)]}"/>
+                    <button name="action_lpo_received" type="object" string="LPO Received" attrs="{'invisible': [('enquiry_is_won', '=', True)]}"/>
+                    <button name="action_create_project" type="object" string="Create Project" class="btn-primary" attrs="{'invisible': ['|', ('enquiry_is_won', '!=', True), ('enquiry_project_count', '!=', 0)]}"/>
+                    <button name="action_regret" type="object" string="Regret" attrs="{'invisible': ['|', ('enquiry_is_won', '=', True), ('stage_id', '=', %(stage_lost)d)]}"/>
+                    <field name="stage_id" widget="statusbar" options="{'clickable': '1', 'fold_field': 'fold'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_estimations" type="object" class="oe_stat_button" icon="fa-calculator" attrs="{'invisible': [('estimation_count', '=', 0)]}">
+                            <field name="estimation_count" widget="statinfo" string="Estimations"/>
+                        </button>
+                        <button name="action_open_enquiry_orders" type="object" class="oe_stat_button" icon="fa-file-text-o" attrs="{'invisible': [('enquiry_order_count', '=', 0)]}">
+                            <field name="enquiry_order_count" widget="statinfo" string="Quotations"/>
+                        </button>
+                        <button name="action_open_enquiry_projects" type="object" class="oe_stat_button" icon="fa-folder-open" attrs="{'invisible': [('enquiry_project_count', '=', 0)]}">
+                            <field name="enquiry_project_count" widget="statinfo" string="Projects"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="bg-danger" attrs="{'invisible': [('active', '!=', False)]}"/>
+                    <field name="active" invisible="1"/>
+                    <field name="type" invisible="1"/>
+                    <field name="enquiry_is_won" invisible="1"/><field name="team_id" invisible="1"/><field name="id" invisible="1"/>
+                    <field name="from_email" invisible="1"/>
+                    <field name="company_currency" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="enquiry_ref"/>
+                        <h2><field name="enquiry_ref" placeholder="Given automatically when saved"/></h2>
+                        <label for="name" string="Title"/>
+                        <h1><field name="name" placeholder="e.g. Steel doors, Tower A" required="1"/></h1>
+                        <span class="badge badge-info" attrs="{'invisible': [('from_email', '=', False)]}">From email</span>
+                    </div>
+                    <group>
+                        <group string="Enquiry">
+                            <field name="enquiry_sheet_id" required="1"/>
+                            <field name="company_id" groups="base.group_multi_company" required="1"/>
+                            <field name="business_unit_id"/>
+                            <field name="classification"/>
+                            <field name="sales_person_id"/>
+                            <field name="receive_date"/>
+                            <field name="technical_date"/>
+                            <field name="enquiry_deadline"/>
+                            <field name="tender_type"/>
+                        </group>
+                        <group string="Customer and project">
+                            <field name="partner_id" string="Customer Name" context="{'default_is_company': True}"/>
+                            <field name="contact_name" string="Contact Person"/>
+                            <field name="phone" string="Contact Number" widget="phone"/>
+                            <field name="email_from" string="Email" widget="email"/>
+                            <field name="project_name"/>
+                            <field name="project_location"/>
+                            <field name="work_category"/>
+                            <field name="consultant_id"/>
+                            <field name="main_contractor_id"/>
+                            <field name="end_client_id"/>
+                        </group>
+                        <group string="Quotation">
+                            <field name="quotation_ref"/>
+                            <field name="quotation_date"/>
+                            <field name="expected_revenue" string="Amount" widget="monetary" options="{'currency_field': 'company_currency'}"/>
+                            <field name="enquiry_status"/>
+                        </group>
+                        <group string="LOI / LPO">
+                            <field name="loi_date"/>
+                            <field name="lpo_ref"/>
+                            <field name="lpo_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Remarks" name="remarks">
+                            <field name="enquiry_remarks" placeholder="Remarks"/>
+                        </page>
+                        <page string="Enquiry Details" name="description">
+                            <field name="description" placeholder="Scope, specification, email text"/>
+                        </page>
+                        <page string="Estimations" name="estimations" attrs="{'invisible': [('estimation_count', '=', 0)]}">
+                            <field name="estimation_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/><field name="revision_label"/><field name="date"/>
+                                    <field name="estimation_type"/><field name="currency_id" invisible="1"/>
+                                    <field name="amount_untaxed"/><field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter"><field name="message_follower_ids"/><field name="activity_ids"/><field name="message_ids"/></div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_enquiry_kanban" model="ir.ui.view">
+        <field name="name">crm.lead.enquiry.kanban</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="stage_id" default_order="receive_date desc" group_create="0" group_delete="0">
+                <field name="company_currency"/><field name="activity_state"/>
+                <progressbar field="activity_state" colors="{&quot;planned&quot;: &quot;success&quot;, &quot;today&quot;: &quot;warning&quot;, &quot;overdue&quot;: &quot;danger&quot;}" sum_field="expected_revenue"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_global_click">
+                            <div class="font-weight-bold"><field name="name"/></div>
+                            <div><field name="partner_id"/></div>
+                            <div class="text-muted small"><field name="enquiry_ref"/></div>
+                            <div t-if="record.expected_revenue.raw_value" class="font-weight-bold">
+                                <field name="expected_revenue" widget="monetary" options="{'currency_field': 'company_currency'}"/>
+                            </div>
+                            <div class="small"><field name="enquiry_status"/></div>
+                            <div class="oe_kanban_bottom">
+                                <div class="oe_kanban_bottom_left small"><field name="business_unit_id"/><field name="activity_ids" widget="kanban_activity"/></div>
+                                <div class="oe_kanban_bottom_right small"><field name="sales_person_id"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_enquiry_pivot" model="ir.ui.view">
+        <field name="name">crm.lead.enquiry.pivot</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="business_unit_id" type="row"/>
+                <field name="sales_person_id" type="row"/>
+                <field name="stage_id" type="col"/>
+                <field name="expected_revenue" string="Amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_enquiry_graph" model="ir.ui.view">
+        <field name="name">crm.lead.enquiry.graph</field>
+        <field name="model">crm.lead</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <graph type="bar" stacked="1">
+                <field name="receive_date" interval="month"/>
+                <field name="stage_id"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- the standard CRM form and list also show the business unit -->
+    <record id="view_crm_lead_form_bu" model="ir.ui.view">
+        <field name="name">crm.lead.form.business.unit</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='tag_ids'][1]" position="after">
+                <field name="enquiry_sheet_id"/>
+                <field name="business_unit_id"/>
+                <field name="enquiry_ref"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_enquiry_all" model="ir.actions.act_window">
+        <field name="name">All Enquiries</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">tree,kanban,form,pivot,graph,activity</field>
+        <field name="domain">[('type', '=', 'opportunity')]</field>
+        <field name="context">{'default_type': 'opportunity'}</field>
+        <field name="search_view_id" ref="view_enquiry_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),             (0, 0, {'sequence': 1, 'view_mode': 'tree', 'view_id': ref('view_enquiry_list')}),             (0, 0, {'sequence': 2, 'view_mode': 'kanban', 'view_id': ref('view_enquiry_kanban')}),             (0, 0, {'sequence': 3, 'view_mode': 'form', 'view_id': ref('view_enquiry_form')}),             (0, 0, {'sequence': 4, 'view_mode': 'pivot', 'view_id': ref('view_enquiry_pivot')}),             (0, 0, {'sequence': 5, 'view_mode': 'graph', 'view_id': ref('view_enquiry_graph')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No enquiry yet</p>
+            <p>Press Create, or use Import Excel and Load Samples on the dashboard.</p>
+        </field>
+    </record>
+    <record id="action_enquiry_pipeline" model="ir.actions.act_window">
+        <field name="name">CRM Pipeline</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="domain">[('type', '=', 'opportunity')]</field>
+        <field name="context">{'default_type': 'opportunity'}</field>
+        <field name="search_view_id" ref="view_enquiry_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),             (0, 0, {'sequence': 1, 'view_mode': 'kanban', 'view_id': ref('view_enquiry_kanban')}),             (0, 0, {'sequence': 2, 'view_mode': 'tree', 'view_id': ref('view_enquiry_list')}),             (0, 0, {'sequence': 3, 'view_mode': 'form', 'view_id': ref('view_enquiry_form')})]"/>
+    </record>
+    <record id="action_enquiry_analysis" model="ir.actions.act_window">
+        <field name="name">Enquiry Analysis</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">pivot,graph,tree,form</field>
+        <field name="domain">[('type', '=', 'opportunity')]</field>
+        <field name="search_view_id" ref="view_enquiry_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),             (0, 0, {'sequence': 1, 'view_mode': 'pivot', 'view_id': ref('view_enquiry_pivot')}),             (0, 0, {'sequence': 2, 'view_mode': 'graph', 'view_id': ref('view_enquiry_graph')}),             (0, 0, {'sequence': 3, 'view_mode': 'tree', 'view_id': ref('view_enquiry_list')}),             (0, 0, {'sequence': 4, 'view_mode': 'form', 'view_id': ref('view_enquiry_form')})]"/>
+    </record>
+</odoo>

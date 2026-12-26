@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_enquiry" model="ir.sequence">
+        <field name="name">Enquiry Number</field>
+        <field name="code">enquiry.number</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_quotation" model="ir.sequence">
+        <field name="name">Quotation Number (Estimation)</field>
+        <field name="code">enquiry.quotation.number</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="product_door_set" model="product.product">
+        <field name="name">Steel Door Set</field>
+        <field name="default_code">DOOR-SET</field>
+        <field name="type">consu</field>
+        <field name="purchase_ok" eval="False"/>
+        <field name="list_price">0</field>
+    </record>
+    <record id="product_scope" model="product.product">
+        <field name="name">Scope of Work</field>
+        <field name="default_code">SCOPE</field>
+        <field name="type">service</field>
+        <field name="purchase_ok" eval="False"/>
+        <field name="list_price">0</field>
+    </record>
+</odoo>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Used together with the standard stages New, Qualified, Proposition and Won. --><odoo noupdate="1">
+    <record id="stage_budget" model="crm.stage">
+        <field name="name">Budget Approval</field>
+        <field name="sequence">3</field>
+    </record>
+    <record id="stage_review" model="crm.stage">
+        <field name="name">Customer Review</field>
+        <field name="sequence">5</field>
+    </record>
+    <record id="stage_lost" model="crm.stage">
+        <field name="name">Regret / Lost</field>
+        <field name="sequence">80</field>
+        <field name="fold" eval="True"/>
+    </record>
+</odoo>

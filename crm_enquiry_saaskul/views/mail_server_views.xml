@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mail_server_form_https" model="ir.ui.view">
+        <field name="name">ir.mail_server.form.https</field>
+        <field name="model">ir.mail_server</field>
+        <field name="inherit_id" ref="base.ir_mail_server_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Send over HTTPS (Gmail)" name="https"/>
+                <div>
+                    <p>For a server where the mail ports are blocked. When the Web App URL is filled, every email goes through
+                       this Gmail account over HTTPS, and the SMTP settings are not used.</p>
+                    <ol>
+                        <li>Log in to the Gmail account, open <a href="https://script.google.com/home/projects/create" target="_blank">script.google.com</a> and make a new project.</li>
+                        <li>Delete what is there, paste the script below and press Save.</li>
+                        <li>Left side, Services, press +, choose <b>Gmail API</b>, Add.</li>
+                        <li>Deploy, New deployment, type <b>Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Deploy, then Authorize access
+                            (Advanced, Go to project, Allow).</li>
+                        <li>Copy the Web app URL (it ends with /exec), paste it here, save, and press Test Connection.</li>
+                    </ol>
+                    <group>
+                        <field name="gmail_script_url" placeholder="https://script.google.com/macros/s/.../exec"/>
+                        <field name="gmail_script" widget="CopyClipboardText" readonly="1"/>
+                    </group>
+                    <p class="text-muted">The script holds a secret key. Do not share the script or the URL.</p>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_outgoing_email_form" model="ir.ui.view">
+        <field name="name">ir.mail_server.outgoing.email.form</field>
+        <field name="model">ir.mail_server</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Outgoing Email" create="0" delete="0">
+                <header>
+                    <button name="test_smtp_connection" type="object" string="Test Connection" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h2><field name="smtp_user" readonly="1"/></h2></div>
+                    <p>For a server where the mail ports are blocked. When the Web App URL is filled, every email goes through
+                       this Gmail account over HTTPS, and the SMTP settings are not used.</p>
+                    <ol>
+                        <li>Log in to the Gmail account, open <a href="https://script.google.com/home/projects/create" target="_blank">script.google.com</a> and make a new project.</li>
+                        <li>Delete what is there, paste the script below and press Save.</li>
+                        <li>Left side, Services, press +, choose <b>Gmail API</b>, Add.</li>
+                        <li>Deploy, New deployment, type <b>Web app</b>. Execute as: <b>Me</b>. Who has access: <b>Anyone</b>. Deploy, then Authorize access
+                            (Advanced, Go to project, Allow).</li>
+                        <li>Copy the Web app URL (it ends with /exec), paste it here, save, and press Test Connection.</li>
+                    </ol>
+                    <group>
+                        <field name="gmail_script_url" placeholder="https://script.google.com/macros/s/.../exec"/>
+                        <field name="gmail_script" widget="CopyClipboardText" readonly="1"/>
+                    </group>
+                    <p class="text-muted">The script holds a secret key. Do not share the script or the URL.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_outgoing_email" model="ir.actions.server">
+        <field name="name">Outgoing Email</field>
+        <field name="model_id" ref="base.model_ir_mail_server"/>
+        <field name="groups_id" eval="[(4, ref('base.group_system'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = model._action_outgoing_email()</field>
+    </record>
+</odoo>

@@ -1,0 +1,18 @@
+.o_enq_wa, .o_enq_wa i { color: #16a34a !important; }
+.o_enq_mail, .o_enq_mail i { color: #7c3aed !important; }
+.o_enq_wa_btn { background: #16a34a !important; border-color: #16a34a !important; color: #fff !important; }
+.o_enq_mail_btn { background: #7c3aed !important; border-color: #7c3aed !important; color: #fff !important; }
+.o_enq_send .o_enq_cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin: 4px 0 16px; align-items: start; }
+.o_enq_send .o_enq_card { --c: #2563eb; border: 1px solid #dbe3ee; border-left: 5px solid var(--c); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.o_enq_send .o_enq_c1 { --c: #0d9488; }
+.o_enq_send .o_enq_c2 { --c: #7c3aed; }
+.o_enq_send .o_enq_c3 { --c: #d97706; }
+.o_enq_send .o_enq_c5 { --c: #64748b; }
+.o_enq_send .o_enq_head { display: flex; align-items: center; gap: 8px; }
+.o_enq_send .o_enq_head .o_field_widget { margin: 0; width: auto; }
+.o_enq_send .o_enq_head label { margin: 0; font-weight: 700; color: var(--c); cursor: pointer; }
+.o_enq_send .o_enq_card small { display: block; color: #64748b; margin-top: 4px; }
+.o_enq_send .o_enq_image img { max-width: 100%; height: auto; border: 1px solid #dbe3ee; border-radius: 6px; }
+.o_enq_send .o_enq_wa_text textarea { min-height: 320px; }
+.o_enq_send .o_enq_preview { width: 100%; }
+.o_enq_send .o_enq_wa_text { min-height: 320px; }

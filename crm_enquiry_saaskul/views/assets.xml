@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="assets_backend" inherit_id="web.assets_backend" name="Enquiry CRM assets">
+        <xpath expr="." position="inside">
+            <link rel="stylesheet" type="text/css" href="/crm_enquiry_saaskul/static/src/css/crm_dashboard.css"/>
+            <link rel="stylesheet" type="text/css" href="/crm_enquiry_saaskul/static/src/css/enquiry_send.css"/>
+            <script type="text/javascript" src="/crm_enquiry_saaskul/static/src/js/crm_dashboard.js"/>
+            <script type="text/javascript" src="/crm_enquiry_saaskul/static/src/js/enquiry_copy.js"/>
+        </xpath>
+    </template>
+</odoo>
