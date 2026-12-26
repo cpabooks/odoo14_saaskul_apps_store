@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sample price book. noupdate: prices changed in Odoo are never overwritten by an upgrade. -->
+<odoo noupdate="1">
+    <record id="door_rate_standard" model="enquiry.door.rate">
+        <field name="name">Standard Door Rates (sample)</field>
+        <field name="is_standard">1</field>
+        <field name="note">Sample prices to show how the calculator works. Enter your own material, hardware and labour prices before you quote.</field>
+        <field name="gi">4</field>
+        <field name="density">7.85</field>
+        <field name="powder">15</field>
+        <field name="reinforcement">4</field>
+        <field name="honeycomb">20</field>
+        <field name="honeycomb_area">2.2</field>
+        <field name="glue">25</field>
+        <field name="rockwool">30</field>
+        <field name="polyurethane">40</field>
+        <field name="consumables">10</field>
+        <field name="caps_qty">8</field>
+        <field name="caps">0.2</field>
+        <field name="reinf_frame">2</field>
+        <field name="reinf_leaf">2</field>
+        <field name="powder_leaf">0.45</field>
+        <field name="powder_frame">0.5</field>
+        <field name="coil_a">1219</field>
+        <field name="coil_b">1500</field>
+        <field name="sheet_allowance">0</field>
+        <field name="leaf_bend">150</field>
+        <field name="frame_stop">50</field>
+        <field name="clear_single">16</field>
+        <field name="clear_double">20</field>
+        <field name="leaf_w_single">90</field>
+        <field name="leaf_w_double">95</field>
+        <field name="leaf_h">50</field>
+        <field name="fire_label">30</field>
+        <field name="delivery">40</field>
+        <field name="method">cost_plus</field>
+        <field name="door_overhead">0.1</field>
+        <field name="door_margin">0.25</field>
+        <field name="hw_overhead">0.1</field>
+        <field name="hw_margin">0.25</field>
+        <field name="door_divisor">0.5</field>
+        <field name="hw_divisor">0.75</field>
+        <field name="frame_addon_lm">0</field>
+        <field name="set_addon">0</field>
+        <field name="uplift">1</field>
+        <field name="install_single">150</field>
+        <field name="install_double">220</field>
+        <field name="rounding">5</field>
+    </record>
+    <record id="door_option_1" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">1</field>
+        <field name="kind">frame</field>
+        <field name="code">SRSF</field>
+        <field name="value">164</field>
+        <field name="name">Single Rebated Standard Frame</field>
+    </record>
+    <record id="door_option_2" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">2</field>
+        <field name="kind">frame</field>
+        <field name="code">SRKF</field>
+        <field name="value">200</field>
+        <field name="name">Single Rebated Kerf Frame</field>
+    </record>
+    <record id="door_option_3" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">3</field>
+        <field name="kind">frame</field>
+        <field name="code">DRSF</field>
+        <field name="value">164</field>
+        <field name="name">Double Rebated Standard Frame</field>
+    </record>
+    <record id="door_option_4" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">4</field>
+        <field name="kind">frame</field>
+        <field name="code">DRKF</field>
+        <field name="value">200</field>
+        <field name="name">Double Rebated Kerf Frame</field>
+    </record>
+    <record id="door_option_5" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">5</field>
+        <field name="kind">frame</field>
+        <field name="code">SRSA</field>
+        <field name="value">184</field>
+        <field name="name">Single Rebated Standard Frame, One Side Architrave</field>
+    </record>
+    <record id="door_option_6" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">6</field>
+        <field name="kind">frame</field>
+        <field name="code">SRKA</field>
+        <field name="value">220</field>
+        <field name="name">Single Rebated Kerf Frame, One Side Architrave</field>
+    </record>
+    <record id="door_option_7" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">7</field>
+        <field name="kind">frame</field>
+        <field name="code">DRSA</field>
+        <field name="value">184</field>
+        <field name="name">Double Rebated Standard Frame, One Side Architrave</field>
+    </record>
+    <record id="door_option_8" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">8</field>
+        <field name="kind">frame</field>
+        <field name="code">DRKA</field>
+        <field name="value">220</field>
+        <field name="name">Double Rebated Kerf Frame, One Side Architrave</field>
+    </record>
+    <record id="door_option_9" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">9</field>
+        <field name="kind">frame</field>
+        <field name="code">SRWF</field>
+        <field name="value">204</field>
+        <field name="name">Single Rebated Wraparound Frame</field>
+    </record>
+    <record id="door_option_10" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">10</field>
+        <field name="kind">frame</field>
+        <field name="code">SRKW</field>
+        <field name="value">240</field>
+        <field name="name">Single Rebated Kerf Wraparound Frame</field>
+    </record>
+    <record id="door_option_11" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">11</field>
+        <field name="kind">frame</field>
+        <field name="code">DRWF</field>
+        <field name="value">204</field>
+        <field name="name">Double Rebated Wraparound Frame</field>
+    </record>
+    <record id="door_option_12" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">12</field>
+        <field name="kind">frame</field>
+        <field name="code">DRKW</field>
+        <field name="value">240</field>
+        <field name="name">Double Rebated Kerf Wraparound Frame</field>
+    </record>
+    <record id="door_option_13" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">13</field>
+        <field name="kind">infill</field>
+        <field name="code">Honeycomb</field>
+        <field name="value">80</field>
+        <field name="name">Labour per leaf</field>
+    </record>
+    <record id="door_option_14" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">14</field>
+        <field name="kind">infill</field>
+        <field name="code">Rockwool</field>
+        <field name="value">120</field>
+        <field name="name">Labour per leaf</field>
+    </record>
+    <record id="door_option_15" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">15</field>
+        <field name="kind">infill</field>
+        <field name="code">Polyurethane</field>
+        <field name="value">100</field>
+        <field name="name">Labour per leaf</field>
+    </record>
+    <record id="door_option_16" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">16</field>
+        <field name="kind">stc</field>
+        <field name="code">-</field>
+        <field name="value">0</field>
+        <field name="name">Not acoustic</field>
+    </record>
+    <record id="door_option_17" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">17</field>
+        <field name="kind">stc</field>
+        <field name="code">Rw 29</field>
+        <field name="value">50</field>
+    </record>
+    <record id="door_option_18" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">18</field>
+        <field name="kind">stc</field>
+        <field name="code">Rw 32</field>
+        <field name="value">80</field>
+    </record>
+    <record id="door_option_19" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">19</field>
+        <field name="kind">stc</field>
+        <field name="code">Rw 35</field>
+        <field name="value">120</field>
+    </record>
+    <record id="door_option_20" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">20</field>
+        <field name="kind">stc</field>
+        <field name="code">Rw 37</field>
+        <field name="value">150</field>
+    </record>
+    <record id="door_option_21" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">21</field>
+        <field name="kind">stc</field>
+        <field name="code">Rw 45</field>
+        <field name="value">300</field>
+    </record>
+    <record id="door_option_22" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">22</field>
+        <field name="kind">vision</field>
+        <field name="code">-</field>
+        <field name="value">0</field>
+        <field name="name">No vision panel</field>
+    </record>
+    <record id="door_option_23" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">23</field>
+        <field name="kind">vision</field>
+        <field name="code">200 X 400</field>
+        <field name="value">150</field>
+    </record>
+    <record id="door_option_24" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">24</field>
+        <field name="kind">vision</field>
+        <field name="code">200 X 600</field>
+        <field name="value">200</field>
+    </record>
+    <record id="door_option_25" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">25</field>
+        <field name="kind">fire</field>
+        <field name="code">-</field>
+        <field name="value">0</field>
+        <field name="name">Not fire rated</field>
+    </record>
+    <record id="door_option_26" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">26</field>
+        <field name="kind">fire</field>
+        <field name="code">UL-20</field>
+        <field name="value">0</field>
+    </record>
+    <record id="door_option_27" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">27</field>
+        <field name="kind">fire</field>
+        <field name="code">UL-30</field>
+        <field name="value">0</field>
+    </record>
+    <record id="door_option_28" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">28</field>
+        <field name="kind">fire</field>
+        <field name="code">UL-45</field>
+        <field name="value">0</field>
+    </record>
+    <record id="door_option_29" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">29</field>
+        <field name="kind">fire</field>
+        <field name="code">UL-60</field>
+        <field name="value">0</field>
+    </record>
+    <record id="door_option_30" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">30</field>
+        <field name="kind">fire</field>
+        <field name="code">UL-90</field>
+        <field name="value">0</field>
+    </record>
+    <record id="door_option_31" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">31</field>
+        <field name="kind">fire</field>
+        <field name="code">UL-120</field>
+        <field name="value">0</field>
+    </record>
+    <record id="door_option_32" model="enquiry.door.rate.option">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">32</field>
+        <field name="kind">fire</field>
+        <field name="code">UL-180</field>
+        <field name="value">0</field>
+    </record>
+    <record id="door_hs_1" model="enquiry.door.hardware.set">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">1</field>
+        <field name="code">HS1</field>
+        <field name="name">Single door, lever lock</field>
+    </record>
+    <record id="door_hw_1" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">1</field>
+        <field name="hs_ref">HS1</field>
+        <field name="description">Ball bearing hinge 4.5 inch</field>
+        <field name="qty">3</field>
+        <field name="unit_cost">12</field>
+    </record>
+    <record id="door_hw_2" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">2</field>
+        <field name="hs_ref">HS1</field>
+        <field name="description">Lever handle on rose</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">45</field>
+    </record>
+    <record id="door_hw_3" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">3</field>
+        <field name="hs_ref">HS1</field>
+        <field name="description">Mortise sash lock</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">40</field>
+    </record>
+    <record id="door_hw_4" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">4</field>
+        <field name="hs_ref">HS1</field>
+        <field name="description">Euro profile cylinder with 3 keys</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">25</field>
+    </record>
+    <record id="door_hw_5" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">5</field>
+        <field name="hs_ref">HS1</field>
+        <field name="description">Wall mounted door stop</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">8</field>
+    </record>
+    <record id="door_hs_2" model="enquiry.door.hardware.set">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">2</field>
+        <field name="code">HS2</field>
+        <field name="name">Single fire door with closer</field>
+    </record>
+    <record id="door_hw_6" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">6</field>
+        <field name="hs_ref">HS2</field>
+        <field name="description">Ball bearing hinge 4.5 inch</field>
+        <field name="qty">3</field>
+        <field name="unit_cost">12</field>
+    </record>
+    <record id="door_hw_7" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">7</field>
+        <field name="hs_ref">HS2</field>
+        <field name="description">Lever handle on rose</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">45</field>
+    </record>
+    <record id="door_hw_8" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">8</field>
+        <field name="hs_ref">HS2</field>
+        <field name="description">Fire rated mortise lock</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">60</field>
+    </record>
+    <record id="door_hw_9" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">9</field>
+        <field name="hs_ref">HS2</field>
+        <field name="description">Overhead door closer</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">95</field>
+    </record>
+    <record id="door_hw_10" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">10</field>
+        <field name="hs_ref">HS2</field>
+        <field name="description">Intumescent smoke seal</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">30</field>
+    </record>
+    <record id="door_hs_3" model="enquiry.door.hardware.set">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">3</field>
+        <field name="code">HS3</field>
+        <field name="name">Exit door, panic bar</field>
+    </record>
+    <record id="door_hw_11" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">11</field>
+        <field name="hs_ref">HS3</field>
+        <field name="description">Ball bearing hinge 4.5 inch</field>
+        <field name="qty">3</field>
+        <field name="unit_cost">12</field>
+    </record>
+    <record id="door_hw_12" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">12</field>
+        <field name="hs_ref">HS3</field>
+        <field name="description">Panic exit device</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">260</field>
+    </record>
+    <record id="door_hw_13" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">13</field>
+        <field name="hs_ref">HS3</field>
+        <field name="description">Outside lever trim</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">80</field>
+    </record>
+    <record id="door_hw_14" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">14</field>
+        <field name="hs_ref">HS3</field>
+        <field name="description">Overhead door closer</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">95</field>
+    </record>
+    <record id="door_hs_4" model="enquiry.door.hardware.set">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">4</field>
+        <field name="code">HS4</field>
+        <field name="name">Double door with flush bolts</field>
+    </record>
+    <record id="door_hw_15" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">15</field>
+        <field name="hs_ref">HS4</field>
+        <field name="description">Ball bearing hinge 4.5 inch</field>
+        <field name="qty">6</field>
+        <field name="unit_cost">12</field>
+    </record>
+    <record id="door_hw_16" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">16</field>
+        <field name="hs_ref">HS4</field>
+        <field name="description">Lever handle on rose</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">45</field>
+    </record>
+    <record id="door_hw_17" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">17</field>
+        <field name="hs_ref">HS4</field>
+        <field name="description">Mortise sash lock</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">40</field>
+    </record>
+    <record id="door_hw_18" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">18</field>
+        <field name="hs_ref">HS4</field>
+        <field name="description">Flush bolt 8 inch</field>
+        <field name="qty">2</field>
+        <field name="unit_cost">18</field>
+    </record>
+    <record id="door_hw_19" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">19</field>
+        <field name="hs_ref">HS4</field>
+        <field name="description">Overhead door closer</field>
+        <field name="qty">2</field>
+        <field name="unit_cost">95</field>
+    </record>
+    <record id="door_hw_20" model="enquiry.door.hardware">
+        <field name="rate_id" ref="door_rate_standard"/>
+        <field name="sequence">20</field>
+        <field name="hs_ref">HS4</field>
+        <field name="description">Dust proof socket</field>
+        <field name="qty">1</field>
+        <field name="unit_cost">10</field>
+    </record>
+</odoo>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_estimation_product_form" model="ir.ui.view">
+        <field name="name">enquiry.estimation.product.form</field>
+        <field name="model">enquiry.estimation.product</field>
+        <field name="arch" type="xml">
+            <form string="Final Product">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" placeholder="e.g. Door Type M-01 - Single leaf, UL-60, Rockwool infill - (1100X2200X150)"/>
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="item_code"/>
+                        </group>
+                        <group>
+                            <label for="qty"/>
+                            <div class="d-flex gap-2"><field name="qty" class="oe_inline"/><field name="uom" class="oe_inline" placeholder="Nos"/></div>
+                            <field name="overhead_pct" widget="percentage"/>
+                            <field name="remarks"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <p class="text-muted mb-1">Quantities and prices are for <b>one</b> unit of the final product. Total Qty = qty for one unit x quantity of the final product.</p>
+                    <field name="line_ids">
+                        <list editable="bottom" limit="200">
+                            <field name="sequence" widget="handle"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="kind" string="Type"/>
+                            <field name="product_id" optional="show"/>
+                            <field name="description" string="Component / Work"/>
+                            <field name="qty" string="Qty / Hours (1 unit)"/>
+                            <field name="uom"/>
+                            <field name="unit_cost" string="Rate"/>
+                            <field name="discount" optional="hide"/>
+                            <field name="subtotal" string="Cost (1 unit)" sum="Cost"/>
+                            <field name="total_qty" optional="show"/>
+                        </list>
+                    </field>
+                    <group>
+                        <group>
+                            <p class="text-muted" colspan="2">To reuse this costing, press the <i class="fa fa-cube"/> button of the line in the Final Products list:
+                                it saves the final product as a product with the cost of one unit.</p>
+                        </group>
+                        <group class="oe_subtotal_footer">
+                            <field name="material_cost"/>
+                            <field name="labour_cost"/>
+                            <field name="overhead_cost"/>
+                            <field name="unit_cost" class="oe_subtotal_footer_separator"/>
+                            <field name="total_cost"/>
+                            <field name="sale_price"/>
+                            <field name="sale_total"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_estimation_form_bom" model="ir.ui.view">
+        <field name="name">enquiry.estimation.form.bom</field>
+        <field name="model">enquiry.estimation</field>
+        <field name="inherit_id" ref="view_estimation_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='%(report_quotation_action)d']" position="attributes">
+                <attribute name="name">action_print_quotation</attribute>
+                <attribute name="type">object</attribute>
+            </xpath>
+            <xpath expr="//header/button[@name='action_print_quotation']" position="after">
+                <button name="action_print_bom" type="object" string="Print BOM" icon="fa-print"
+                        invisible="estimation_type != 'general' or (product_count == 0 and not cost_line_ids)"/>
+            </xpath>
+            <xpath expr="//page[@name='costs']" position="before">
+                <page string="Final Products (BOM)" name="products" invisible="estimation_type != 'general'">
+                    <field name="product_count" invisible="1"/>
+                    <div class="d-flex flex-wrap gap-2 mb-2" invisible="state not in ('draft', 'submitted', 'dm_approved')">
+                        <button name="action_import_door_types" type="object" string="Add Door Types from Door Calculator"
+                                icon="fa-download" class="btn-secondary"/>
+                        <span class="text-muted align-self-center">Click a final product to enter its materials, labour and overhead.</span>
+                    </div>
+                    <field name="product_line_ids" readonly="state not in ('draft', 'submitted', 'dm_approved')"
+                           context="{'default_overhead_pct': 0.30}">
+                        <list limit="200">
+                            <field name="sequence" widget="handle"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="item_code" optional="show"/>
+                            <field name="name"/>
+                            <field name="product_id" optional="hide"/>
+                            <field name="qty" sum="Qty"/>
+                            <field name="uom"/>
+                            <field name="material_cost" optional="show"/>
+                            <field name="labour_cost" optional="show"/>
+                            <field name="overhead_cost" optional="show"/>
+                            <field name="unit_cost"/>
+                            <field name="total_cost" sum="Cost"/>
+                            <field name="sale_price" optional="show"/>
+                            <field name="sale_total" sum="Selling" optional="show"/>
+                            <button name="action_save_product" type="object" icon="fa-cube" title="Save to Product (cost of one unit)"/>
+                        </list>
+                    </field>
+                    <group>
+                        <group>
+                            <field name="margin_pct" widget="percentage"/>
+                        </group>
+                        <group>
+                            <field name="material_total"/><field name="labour_total"/><field name="overhead_total"/>
+                        </group>
+                    </group>
+                    <field name="bom_html" nolabel="1" readonly="1" invisible="not bom_html"/>
+                </page>
+            </xpath>
+            <xpath expr="//page[@name='costs']" position="attributes">
+                <attribute name="string">Other Costs (not per product)</attribute>
+                <attribute name="invisible">estimation_type != 'general' or (product_count and not cost_line_ids)</attribute>
+            </xpath>
+            <xpath expr="//div[@invisible=&quot;estimation_type != 'general'&quot;]/button[@name='action_download'][1]" position="after">
+                <button name="action_download" type="object" string="BOM" icon="fa-file-excel-o" class="btn-secondary" context="{'tab': 'bom'}"/>
+                <button name="action_download" type="object" string="BOM Detail" icon="fa-file-excel-o" class="btn-secondary" context="{'tab': 'bomdetail'}"/>
+                <button name="action_print_bom" type="object" string="BOM PDF" icon="fa-file-pdf-o" class="btn-secondary"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

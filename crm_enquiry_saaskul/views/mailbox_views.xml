@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_enquiry_mailbox_form" model="ir.ui.view">
+        <field name="name">fetchmail.server.enquiry.form</field>
+        <field name="model">fetchmail.server</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Enquiry Mailbox">
+                <header>
+                    <button name="action_enquiry_connect" type="object" string="Connect" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="fetch_mail" type="object" string="Get Emails Now" class="btn-primary" invisible="state != 'done'"/>
+                    <button name="set_draft" type="object" string="Change Login" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="is_enquiry_mailbox" invisible="1"/>
+                    <field name="active" invisible="1"/>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group string="Login">
+                            <field name="enquiry_provider" readonly="state == 'done'"/>
+                            <field name="user" string="Email Address" required="1" readonly="state == 'done'"/>
+                            <field name="password" string="App Password" password="True" readonly="state == 'done'"/>
+                            <field name="server" string="IMAP Server" invisible="enquiry_provider != 'other'" readonly="state == 'done'"/>
+                            <field name="port" invisible="enquiry_provider != 'other'" readonly="state == 'done'" options="{'enable_formatting': false}"/>
+                        </group>
+                        <group string="New enquiries">
+                            <field name="enquiry_start_date"/>
+                            <field name="enquiry_default_sheet_id"/>
+                            <field name="enquiry_company_id" groups="base.group_multi_company"/>
+                            <field name="enquiry_words"/>
+                            <field name="date" string="Last Read" invisible="not date"/>
+                            <field name="error_message" invisible="not error_message"/>
+                        </group>
+                    </group>
+                    <div class="text-muted">
+                        <p>Every new unread email becomes an enquiry, with its attachments. The sheet is chosen by the Email Words
+                           of each Enquiry Sheet. An email with an ENQ/ or QT/ reference in the subject is added to that enquiry.</p>
+                        <p>Read emails are marked as seen in the mailbox, so a mailbox used only for enquiries is best.
+                           Gmail needs 2-step verification and an app password. Microsoft 365 no longer accepts app passwords for IMAP.</p>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_enquiry_mailbox_list" model="ir.ui.view">
+        <field name="name">fetchmail.server.enquiry.list</field>
+        <field name="model">fetchmail.server</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="user" string="Email Address"/>
+                <field name="enquiry_default_sheet_id"/>
+                <field name="date" string="Last Read"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_enquiry_mailbox" model="ir.actions.act_window">
+        <field name="name">Enquiry Mailbox</field>
+        <field name="res_model">fetchmail.server</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_enquiry_mailbox', '=', True)]</field>
+        <field name="context">{'default_is_enquiry_mailbox': True, 'default_server_type': 'imap', 'active_test': False}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('view_enquiry_mailbox_list')}),
+            (0, 0, {'sequence': 2, 'view_mode': 'form', 'view_id': ref('view_enquiry_mailbox_form')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Connect the enquiry email</p>
+            <p>Press New, enter the email address and its app password, then Connect.</p>
+        </field>
+    </record>
+</odoo>

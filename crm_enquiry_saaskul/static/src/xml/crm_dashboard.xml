@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="crm_enquiry_saaskul.Dashboard">
+        <div class="o_crm_enq">
+            <div class="o_crm_enq_head">
+                <h2>Enquiry Dashboard</h2>
+                <div class="o_crm_enq_tools">
+                    <select class="form-select" aria-label="Business unit" t-on-change="setUnit">
+                        <option value="" t-att-selected="!state.unit">All Business Units</option>
+                        <option t-foreach="state.data.units" t-as="unit" t-key="unit.id" t-att-value="unit.id"
+                                t-att-selected="state.unit == unit.id" t-esc="unit.name"/>
+                    </select>
+                    <div class="btn-group">
+                        <button t-foreach="periods" t-as="period" t-key="period[0]" class="btn"
+                                t-att-class="state.period === period[0] ? 'btn-primary' : 'btn-secondary'"
+                                t-on-click="() => this.setPeriod(period[0])" t-esc="period[1]"/>
+                    </div>
+                    <button class="btn btn-primary" t-on-click="() => this.go('action_enquiry_all')">Open Enquiries</button>
+                </div>
+            </div>
+
+            <div class="o_crm_enq_kpis">
+                <div t-foreach="state.data.kpis" t-as="kpi" t-key="kpi.key" class="o_crm_enq_kpibox">
+                <button t-attf-class="o_crm_enq_kpi o_kpi_{{kpi.key}}"
+                        t-on-click="() => this.openEnquiries(kpi.name, kpi.domain)">
+                    <span class="o_kpi_name"><i t-attf-class="fa {{kpi.icon}}"/> <t t-esc="kpi.name"/></span>
+                    <strong t-esc="kpi.count"/>
+                    <span class="o_kpi_amount" t-foreach="kpi.amounts" t-as="entry" t-key="entry.currency" t-esc="amount(entry)"/>
+                </button>
+                <button t-if="kpi.key === 'all'" class="o_crm_enq_mailbox" title="Enquiries created from the enquiry email"
+                        t-on-click="() => this.openEnquiries('Enquiries From Email', state.data.from_email.domain)">
+                    <b t-esc="state.data.from_email.count"/><span><i class="fa fa-envelope"/> From Email</span>
+                </button>
+                </div>
+            </div>
+
+            <button t-if="state.data.approvals.count" class="o_crm_enq_notice" t-on-click="openApprovals">
+                <i class="fa fa-check-square-o"/> <t t-esc="state.data.approvals.count"/> budget sheet(s) waiting for approval
+            </button>
+
+            <div class="o_crm_enq_grid">
+                <section>
+                    <h3>Pipeline by Stage</h3>
+                    <button t-foreach="state.data.stages" t-as="row" t-key="row.id" class="o_crm_enq_bar"
+                            t-on-click="() => this.openEnquiries(row.name, row.domain)">
+                        <span t-esc="row.name"/><div><i t-att-style="width(state.data.stages, row)"/></div><b t-esc="row.count"/>
+                    </button>
+                </section>
+                <section>
+                    <h3>Enquiries Received by Month</h3>
+                    <div class="o_crm_enq_months" t-if="state.data.months.length">
+                        <button t-foreach="state.data.months" t-as="row" t-key="row.name" t-on-click="() => this.openEnquiries(row.name, row.domain)">
+                            <b t-esc="row.count"/><div><i t-att-style="height(state.data.months, row)"/></div><span t-esc="row.name"/>
+                        </button>
+                    </div>
+                    <p t-else="" class="text-muted">No enquiry with a received date.</p>
+                </section>
+                <t t-foreach="[['by_unit', 'Business Units', 'Business unit'], ['by_sales', 'Sales Persons', 'Sales'], ['by_sheet', 'Enquiry Sheets', 'Sheet']]" t-as="block" t-key="block[0]">
+                    <section>
+                        <h3 t-esc="block[1]"/>
+                        <table t-if="state.data[block[0]].length">
+                            <thead><tr><th t-esc="block[2]"/><th>Enquiries</th><th>Won</th><th>Won %</th><th>Amount</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="state.data[block[0]]" t-as="row" t-key="row.id" tabindex="0"
+                                    t-on-click="() => this.openEnquiries(row.name, row.domain)"
+                                    t-on-keydown="(ev) => ev.key === 'Enter' and this.openEnquiries(row.name, row.domain)">
+                                    <td t-esc="row.name"/><td t-esc="row.count"/><td t-esc="row.won"/>
+                                    <td><t t-if="row.rate !== false"><t t-esc="row.rate"/>%</t><t t-else="">-</t></td>
+                                    <td><div t-foreach="row.amounts" t-as="entry" t-key="entry.currency" t-esc="amount(entry)"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-else="" class="text-muted">No enquiry yet.</p>
+                    </section>
+                </t>
+                <section>
+                    <h3>Next Deadlines</h3>
+                    <table t-if="state.data.deadlines.length">
+                        <thead><tr><th>Project</th><th>Customer</th><th>Deadline</th></tr></thead>
+                        <tbody>
+                            <tr t-foreach="state.data.deadlines" t-as="row" t-key="row.id" tabindex="0" t-on-click="() => this.openLead(row.id)"
+                                t-on-keydown="(ev) => ev.key === 'Enter' and this.openLead(row.id)">
+                                <td t-esc="row.name"/><td t-esc="row.customer"/>
+                                <td><t t-esc="row.date"/> <small t-if="row.days === 0">today</small><small t-else="">in <t t-esc="row.days"/> days</small></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p t-else="" class="text-muted">No open deadline.</p>
+                </section>
+            </div>
+        </div>
+    </t>
+</templates>

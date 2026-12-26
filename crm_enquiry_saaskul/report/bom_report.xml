@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_bom" model="report.paperformat">
+        <field name="name">Estimation BOM A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">8</field>
+        <field name="margin_right">8</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+    <record id="report_bom_action" model="ir.actions.report">
+        <field name="name">BOM Costing</field>
+        <field name="model">enquiry.estimation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">crm_enquiry_saaskul.report_bom</field>
+        <field name="print_report_name">'%s - BOM' % (object.display_name.replace('/', '-'))</field>
+        <field name="paperformat_id" ref="paperformat_bom"/>
+        <field name="binding_model_id" ref="model_enquiry_estimation"/>
+    </record>
+
+    <template id="report_bom_head">
+        <table class="bom" style="margin-bottom:6px;">
+            <tr>
+                <td rowspan="3" style="width:22%; text-align:center;"><img t-if="d['logo_src']" t-att-src="d['logo_src']" style="max-height:62px; max-width:150px;"/></td>
+                <td rowspan="3" style="text-align:center; font-weight:bold; font-size:13px;"><t t-esc="d['company']"/><br/><t t-esc="title"/></td>
+                <td style="width:20%; text-align:center; font-weight:bold;" t-esc="d['form'][0]"/>
+            </tr>
+            <tr t-foreach="d['form'][1:]" t-as="line"><td style="text-align:center;" t-esc="line"/></tr>
+        </table>
+        <table class="bom" style="margin-bottom:8px;">
+            <tr><th style="width:15%">Client Name:</th><td class="g" style="width:40%" t-esc="d['client']"/><th style="width:15%">Tech Ref No:</th><td class="g" t-esc="d['ref']"/></tr>
+            <tr><th>Project Name:</th><td class="g" t-esc="d['project']"/><th>Date:</th><td class="g" t-esc="d['date'].strftime('%d-%b-%Y')"/></tr>
+            <tr><th>LPO NO:</th><td class="in" t-esc="d['lpo']"/><th>Revision:</th><td class="g" t-esc="d['revision']"/></tr>
+            <tr><th>SO NO:</th><td class="in" t-esc="d['so']"/><td colspan="2" style="border:none"/></tr>
+        </table>
+    </template>
+
+    <template id="report_bom_summary">
+        <table class="bom" style="margin-bottom:10px;">
+            <tr><td colspan="7" class="sec" t-esc="title"/></tr>
+            <tr class="hd"><th style="width:6%">SI.NO</th><th style="width:10%">Item Code</th><th>Description</th><th style="width:11%" t-esc="qty_head"/><th style="width:7%">Unit</th>
+                <th style="width:12%"><t t-esc="price_head"/> (<t t-esc="d['currency']"/>)</th><th style="width:13%">Total Cost (<t t-esc="d['currency']"/>)</th></tr>
+            <tr t-foreach="items" t-as="c" style="page-break-inside:avoid;">
+                <td class="c" t-esc="c_index + 1"/><td t-esc="c['code']"/><td t-esc="c['description']"/>
+                <td class="c" t-esc="'{:,.2f}'.format(c['qty'])"/><td class="c" t-esc="c['uom']"/>
+                <td class="c g" t-esc="'{:,.2f}'.format(c['price'])"/><td class="c b" t-esc="'{:,.2f}'.format(c['qty'] * c['price'])"/>
+            </tr>
+            <tr class="tot"><td colspan="6" style="text-align:right;"><t t-esc="total_label"/> (<t t-esc="d['currency']"/>)</td>
+                <td class="c" t-esc="'{:,.2f}'.format(sum(c['qty'] * c['price'] for c in items))"/></tr>
+        </table>
+    </template>
+
+    <template id="report_bom">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="d" t-value="o._bom_data()"/>
+                <t t-set="cur" t-value="d['currency']"/>
+                <div class="footer" style="font-size:9px; text-align:center; border-top:1px solid #999;">
+                    <t t-esc="d['ref']"/> | <span t-field="o.display_name"/> | Page <span class="page"/> of <span class="topage"/>
+                </div>
+                <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+                    <style>
+                        table.bom { width:100%; border-collapse:collapse; font-family:Arial, sans-serif; font-size:10px; }
+                        table.bom td, table.bom th { border:1px solid #808080; padding:2px 4px; vertical-align:middle; }
+                        table.bom th { text-align:left; }
+                        table.bom tr.hd th { background:#4A4A4A; color:#fff; text-align:center; }
+                        table.bom td.sec { background:#4A4A4A; color:#fff; font-weight:bold; font-size:11px; }
+                        table.bom td.blk { background:#D9D9D9; font-weight:bold; font-size:11px; }
+                        table.bom tr.tot td { background:#F2F2F2; font-weight:bold; }
+                        table.bom .c { text-align:center; }
+                        table.bom .b { font-weight:bold; }
+                        table.bom .g { color:#008000; }
+                        table.bom .in { background:#FFF9DB; }
+                    </style>
+                    <div class="page">
+                        <t t-call="crm_enquiry_saaskul.report_bom_head"><t t-set="title">Bill Of Materials - Entire Project</t></t>
+                        <t t-set="number" t-value="1"/>
+                        <t t-call="crm_enquiry_saaskul.report_bom_summary">
+                            <t t-set="items" t-value="d['components']"/>
+                            <t t-set="title">1. COMPONENTS</t>
+                            <t t-set="qty_head">Total Material Quantity</t>
+                            <t t-set="price_head">Unit Price</t>
+                            <t t-set="total_label">Total Material Cost - excl. labour and overhead</t>
+                        </t>
+                        <t t-if="d['labour']">
+                            <t t-set="number" t-value="number + 1"/>
+                            <t t-call="crm_enquiry_saaskul.report_bom_summary">
+                                <t t-set="items" t-value="d['labour']"/>
+                                <t t-set="title"><t t-esc="number"/>. LABOUR</t>
+                                <t t-set="qty_head">Total Hours / Qty</t>
+                                <t t-set="price_head">Rate</t>
+                                <t t-set="total_label">Total Labour Cost</t>
+                            </t>
+                        </t>
+                        <t t-if="d['overheads']">
+                            <t t-set="number" t-value="number + 1"/>
+                            <t t-call="crm_enquiry_saaskul.report_bom_summary">
+                                <t t-set="items" t-value="d['overheads']"/>
+                                <t t-set="title"><t t-esc="number"/>. OTHER OVERHEADS</t>
+                                <t t-set="qty_head">Total Qty</t>
+                                <t t-set="price_head">Unit Price</t>
+                                <t t-set="total_label">Total Other Overheads</t>
+                            </t>
+                        </t>
+                        <table class="bom" style="margin-bottom:8px;">
+                            <tr><td colspan="7" class="sec"><t t-esc="number + 1"/>. LIST OF FINAL PRODUCTS</td></tr>
+                            <tr class="hd"><th style="width:6%">SI.NO</th><th style="width:10%">Item Code</th><th>Description</th><th style="width:8%">QTY</th><th style="width:7%">Unit</th>
+                                <th style="width:12%">Unit Price (<t t-esc="cur"/>)</th><th style="width:13%">Total Price (<t t-esc="cur"/>)</th></tr>
+                            <tr t-foreach="d['details']" t-as="p" style="page-break-inside:avoid;">
+                                <td class="c" t-esc="p_index + 1"/><td t-esc="p['code']"/><td t-esc="p['name']"/>
+                                <td class="c" t-esc="'{:,.2f}'.format(p['qty'])"/><td class="c" t-esc="p['uom']"/>
+                                <td class="c g" t-esc="'{:,.2f}'.format(p['unit_cost'])"/><td class="c b" t-esc="'{:,.2f}'.format(p['total_cost'])"/>
+                            </tr>
+                            <tr class="tot"><td colspan="3" style="text-align:right;">Total Number Of Products</td>
+                                <td class="c" t-esc="'{:,.2f}'.format(sum(p['qty'] for p in d['details']))"/><td colspan="3"/></tr>
+                            <tr class="tot"><td colspan="6" style="text-align:right;">Total Budget Value - Cost (<t t-esc="cur"/>)</td>
+                                <td class="c" t-esc="'{:,.2f}'.format(sum(p['total_cost'] for p in d['details']))"/></tr>
+                            <tr class="tot"><td colspan="6" style="text-align:right;">Margin on cost</td>
+                                <td class="c" t-esc="'{:,.2f}%'.format(d['margin_pct'] * 100)"/></tr>
+                            <tr class="tot"><td colspan="6" style="text-align:right;">Total Selling Value - excl. VAT (<t t-esc="cur"/>)</td>
+                                <td class="c" t-esc="'{:,.2f}'.format(d['selling'])"/></tr>
+                        </table>
+                        <div style="font-size:9px;">
+                            *Quantities are per unit of the final product x quantity of the final product.<br/>
+                            *Ref: Quotation <t t-esc="d['quotation_ref']"/> (<t t-esc="d['project'] or '-'"/>).<br/>
+                            *Selling prices are rounded up per unit, as in the quotation.
+                        </div>
+                        <p style="margin-top:14px; font-size:10px;"><b>Prepared By:</b> <t t-esc="d['prepared_by']"/></p>
+
+                        <div style="page-break-before:always;"/>
+                        <t t-call="crm_enquiry_saaskul.report_bom_head"><t t-set="title">Bill Of Materials - Detail per Final Product</t></t>
+                        <table t-foreach="d['details']" t-as="p" class="bom" style="margin-bottom:10px; page-break-inside:avoid;">
+                            <tr><td colspan="9" class="blk" t-esc="p['name']"/></tr>
+                            <tr class="hd"><th style="width:5%">SI.NO</th><th style="width:9%">Item Code</th><th>Description</th><th style="width:8%">Type</th><th style="width:9%">Qty for One Unit</th>
+                                <th style="width:6%">Unit</th><th style="width:9%">Unit Price</th><th style="width:10%">Total</th><th style="width:11%">Total Quantity</th></tr>
+                            <tr t-foreach="p['rows']" t-as="r">
+                                <td class="c" t-esc="r_index + 1"/><td t-esc="r['code']"/><td t-esc="r['description']"/>
+                                <td class="c" t-esc="{'material': 'Material', 'labour': 'Labour', 'overhead': 'Overhead'}[r['kind']]"/>
+                                <td class="c" t-esc="'{:,.2f}'.format(r['qty'])"/><td class="c" t-esc="r['uom']"/>
+                                <td class="c g" t-esc="'{:,.2f}'.format(r['price'])"/><td class="c" t-esc="'{:,.2f}'.format(r['total'])"/>
+                                <td class="c" t-esc="'{:,.2f}'.format(r['total_qty'])"/>
+                            </tr>
+                            <tr class="tot"><td colspan="7" style="text-align:right;">Material cost per unit (<t t-esc="cur"/>)</td><td class="c" t-esc="'{:,.2f}'.format(p['material'])"/><td/></tr>
+                            <tr class="tot"><td colspan="7" style="text-align:right;">Labour cost per unit (<t t-esc="cur"/>)</td><td class="c" t-esc="'{:,.2f}'.format(p['labour'])"/><td/></tr>
+                            <tr class="tot"><td colspan="7" style="text-align:right;">Overhead (<t t-esc="'%g' % round(p['overhead_pct'] * 100, 2)"/>% of material and labour<t t-if="any(r['kind'] == 'overhead' for r in p['rows'])"> + other overheads</t>)</td><td class="c" t-esc="'{:,.2f}'.format(p['overhead'])"/><td/></tr>
+                            <tr class="tot"><td colspan="7" style="text-align:right;">Cost per unit (<t t-esc="cur"/>)</td><td class="c" t-esc="'{:,.2f}'.format(p['unit_cost'])"/><td/></tr>
+                            <tr class="tot"><td colspan="7" style="text-align:right;">Quantity (<t t-esc="p['uom'] or 'Nos'"/>)</td><td class="c" t-esc="'{:,.2f}'.format(p['qty'])"/><td/></tr>
+                            <tr class="tot"><td colspan="7" style="text-align:right;">Total cost (<t t-esc="cur"/>)</td><td class="c" t-esc="'{:,.2f}'.format(p['total_cost'])"/><td/></tr>
+                        </table>
+                        <p style="margin-top:14px; font-size:10px;"><b>Prepared By:</b> <t t-esc="d['prepared_by']"/></p>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

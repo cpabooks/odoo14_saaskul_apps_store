@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_enquiry_import_form" model="ir.ui.view">
+        <field name="name">enquiry.import.form</field>
+        <field name="model">enquiry.import</field>
+        <field name="arch" type="xml">
+            <form string="Import Enquiries from Excel">
+                <div invisible="result">
+                    <p>Select your enquiry register (.xlsx). Press Download Excel in the enquiry list to get the layout. Every tab goes to the enquiry sheet with the same name.
+                       Enquiries that are already in Odoo are not added again.</p>
+                    <group>
+                        <field name="file" filename="filename"/>
+                        <field name="filename" invisible="1"/>
+                        <field name="update_existing"/>
+                    </group>
+                </div>
+                <div invisible="not result">
+                    <h3>Import finished</h3>
+                    <field name="result" nolabel="1"/>
+                </div>
+                <footer>
+                    <button name="action_import" type="object" string="Import" class="btn-primary" invisible="result"/>
+                    <button name="action_done" type="object" string="Done" class="btn-primary" invisible="not result"/>
+                    <button special="cancel" string="Close" class="btn-secondary" invisible="result"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_enquiry_import" model="ir.actions.act_window">
+        <field name="name">Import Enquiries from Excel</field>
+        <field name="res_model">enquiry.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

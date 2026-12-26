@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_enquiry_send_email" model="ir.ui.view">
+        <field name="name">enquiry.send.email</field>
+        <field name="model">enquiry.send</field>
+        <field name="arch" type="xml">
+            <form string="Send Email" class="o_enq_send">
+                <field name="lead_id" invisible="1"/><field name="channel" invisible="1"/><field name="kind" invisible="1"/>
+                <field name="whatsapp_text" invisible="1"/>
+                <group>
+                    <group>
+                        <field name="email_to" placeholder="client@example.com"/>
+                        <field name="cc_partner_ids" widget="many2many_tags" context="{'show_email': True}"
+                               options="{'no_create': True}" placeholder="Search a contact..."/>
+                    </group>
+                    <group>
+                        <field name="title"/>
+                        <field name="email_from"/>
+                    </group>
+                </group>
+                <group><field name="subject"/></group>
+                <separator string="Which email"/>
+                <div class="o_enq_cards">
+                    <div class="o_enq_card o_enq_c1"><div class="o_enq_head"><field name="kind_thanks"/><label for="kind_thanks"/></div><small>Thanks and the product list</small></div>
+                    <div class="o_enq_card o_enq_c2"><div class="o_enq_head"><field name="kind_receipt"/><label for="kind_receipt"/></div><small>Confirms the enquiry: reference no. and details</small></div>
+                    <div class="o_enq_card o_enq_c3"><div class="o_enq_head"><field name="kind_followup"/><label for="kind_followup"/></div><small>Asks for drawings, BOQ and specification</small></div>
+                    <div class="o_enq_card o_enq_c4"><div class="o_enq_head"><field name="kind_quotation"/><label for="kind_quotation"/></div><small>Quotation no. and total. The PDF goes with the email when an approved estimation exists</small></div>
+                    <div class="o_enq_card o_enq_c5">
+                        <div class="o_enq_head"><field name="inc_attach"/><label for="inc_attach"/></div>
+                        <small invisible="inc_attach">Tick to send a file with this email</small>
+                        <div invisible="not inc_attach">
+                            <field name="lead_file_ids" invisible="1"/>
+                            <field name="pick_file_ids" widget="many2many_tags" domain="[('id', 'in', lead_file_ids)]"
+                                   options="{'no_create': True}" placeholder="Files of this enquiry..."/>
+                            <field name="new_file_ids" widget="many2many_binary"/>
+                        </div>
+                    </div>
+                </div>
+                <group>
+                    <field name="intro"/>
+                    <field name="closing"/>
+                </group>
+                <separator string="Email preview"/>
+                <field name="body_html" readonly="1" nolabel="1" class="o_enq_preview"/>
+                <footer>
+                    <button name="action_send_email" type="object" string="Send" class="btn-primary" icon="fa-paper-plane"/>
+                    <button name="action_open_gmail" type="object" string="Open in Gmail" class="btn-secondary" icon="fa-external-link"/>
+                    <widget name="enquiry_copy" mode="email"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_enquiry_send_whatsapp" model="ir.ui.view">
+        <field name="name">enquiry.send.whatsapp</field>
+        <field name="model">enquiry.send</field>
+        <field name="arch" type="xml">
+            <form string="Send WhatsApp" class="o_enq_send">
+                <field name="lead_id" invisible="1"/><field name="channel" invisible="1"/><field name="kind" invisible="1"/>
+                <field name="subject" invisible="1"/><field name="title" invisible="1"/>
+                <field name="intro" invisible="1"/><field name="closing" invisible="1"/>
+                <group><field name="phone" placeholder="+1 555 010 0100"/></group>
+                <separator string="Which message"/>
+                <div class="o_enq_cards">
+                    <div class="o_enq_card o_enq_c1"><div class="o_enq_head"><field name="kind_thanks"/><label for="kind_thanks"/></div><small>Thanks and the product list</small></div>
+                    <div class="o_enq_card o_enq_c2"><div class="o_enq_head"><field name="kind_receipt"/><label for="kind_receipt"/></div><small>Confirms the enquiry: reference no. and details</small></div>
+                    <div class="o_enq_card o_enq_c3"><div class="o_enq_head"><field name="kind_followup"/><label for="kind_followup"/></div><small>Asks for drawings, BOQ and specification</small></div>
+                    <div class="o_enq_card o_enq_c4"><div class="o_enq_head"><field name="kind_quotation"/><label for="kind_quotation"/></div><small>Quotation no. and total. The PDF goes with the email when an approved estimation exists</small></div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-6">
+                        <separator string="Text (Open WhatsApp)"/>
+                        <field name="whatsapp_text" nolabel="1" class="o_enq_wa_text"/>
+                    </div>
+                    <div class="col-lg-6">
+                        <separator string="Image (Copy Image, then paste in WhatsApp)"/>
+                        <field name="card_image" widget="image" readonly="1" nolabel="1" class="o_enq_image"/>
+                    </div>
+                </div>
+                <footer>
+                    <button name="action_open_whatsapp" type="object" string="Open WhatsApp" class="btn-success" icon="fa-whatsapp"/>
+                    <widget name="enquiry_copy" mode="image"/>
+                    <button special="cancel" string="Close" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,20 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_business_unit_all,business.unit all,model_enquiry_business_unit,base.group_user,1,0,0,0
+access_business_unit_manager,business.unit manager,model_enquiry_business_unit,group_management_approval,1,1,1,1
+access_enquiry_sheet_user,enquiry.sheet user,model_enquiry_sheet,base.group_user,1,0,0,0
+access_enquiry_sheet_manager,enquiry.sheet manager,model_enquiry_sheet,group_management_approval,1,1,1,1
+access_enquiry_salesperson_all,enquiry.salesperson all,model_enquiry_salesperson,base.group_user,1,0,0,0
+access_enquiry_salesperson_user,enquiry.salesperson user,model_enquiry_salesperson,group_crm_enquiries_user,1,1,1,0
+access_enquiry_salesperson_manager,enquiry.salesperson manager,model_enquiry_salesperson,group_management_approval,1,1,1,1
+access_door_rate_user,door.rate user,model_enquiry_door_rate,group_crm_enquiries_user,1,1,1,1
+access_door_rate_option_user,door.rate.option user,model_enquiry_door_rate_option,group_crm_enquiries_user,1,1,1,1
+access_door_hardware_set_user,door.hardware.set user,model_enquiry_door_hardware_set,group_crm_enquiries_user,1,1,1,1
+access_door_hardware_user,door.hardware user,model_enquiry_door_hardware,group_crm_enquiries_user,1,1,1,1
+access_estimation_all,estimation all,model_enquiry_estimation,sales_team.group_sale_salesman,1,0,0,0
+access_estimation_user,estimation user,model_enquiry_estimation,group_crm_enquiries_user,1,1,1,1
+access_estimation_door_user,estimation.door user,model_enquiry_estimation_door,group_crm_enquiries_user,1,1,1,1
+access_estimation_cost_user,estimation.cost user,model_enquiry_estimation_cost,group_crm_enquiries_user,1,1,1,1
+access_estimation_product_user,estimation.product user,model_enquiry_estimation_product,group_crm_enquiries_user,1,1,1,1
+access_estimation_budget_user,estimation.budget user,model_enquiry_estimation_budget,group_crm_enquiries_user,1,1,1,1
+access_enquiry_import_user,enquiry.import user,model_enquiry_import,group_crm_enquiries_user,1,1,1,1
+access_enquiry_send_user,enquiry.send user,model_enquiry_send,group_crm_enquiries_user,1,1,1,1

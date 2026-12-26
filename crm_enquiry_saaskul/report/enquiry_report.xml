@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Internal enquiry sheet: no letterhead, black and grey only, made for office printers. -->
+    <record id="paperformat_enquiry" model="report.paperformat">
+        <field name="name">Enquiry Sheet A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">12</field>
+        <field name="margin_bottom">14</field>
+        <field name="margin_left">12</field>
+        <field name="margin_right">12</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="report_enquiry_action" model="ir.actions.report">
+        <field name="name">Print Enquiry</field>
+        <field name="model">crm.lead</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">crm_enquiry_saaskul.report_enquiry</field>
+        <field name="report_file">crm_enquiry_saaskul.report_enquiry</field>
+        <field name="print_report_name">'Enquiry - %s' % ((object.enquiry_ref or object.name or '').replace('/', '-'))</field>
+        <field name="paperformat_id" ref="paperformat_enquiry"/>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_enquiry">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="stages" t-value="(o.env['crm.stage'].search([('fold', '=', False)]) | o.stage_id).sorted(lambda s: (s.sequence, s.id))"/>
+                <div class="header"/>
+                <div class="footer" style="font-family:'DejaVu Sans',Arial,sans-serif; font-size:9px; color:#666; border-top:1px solid #c8c8c8; padding-top:3px;">
+                    <div style="float:right;">Internal document · <t t-if="o.enquiry_ref"><t t-out="o.enquiry_ref"/> · </t>Page <span class="page"/> / <span class="topage"/></div>
+                    <div>Printed on <span t-out="datetime.datetime.now()" t-options="{'widget': 'datetime'}"/> by <t t-out="user.name"/></div>
+                </div>
+                <div class="article" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+                    <style>
+                        .o_enq { font-family:'DejaVu Sans',Arial,sans-serif; font-size:12px; color:#000; }
+                        .o_enq table { border-collapse:collapse; width:100%; }
+                        /* Bootstrap 5 cell borders still show in wkhtmltopdf: clear them, then draw only our own lines. */
+                        .o_enq table, .o_enq thead, .o_enq tbody, .o_enq tr, .o_enq th, .o_enq td { border:0 none; }
+                        .o_enq td, .o_enq th { vertical-align:top; }
+                        .o_enq .r { text-align:right; }
+                        .o_enq .na { color:#999; font-weight:normal; }
+                        .o_enq .top td { padding:0 0 6px; border-bottom:2px solid #000; }
+                        .o_enq .ttl { font-size:22px; font-weight:bold; letter-spacing:3px; }
+                        .o_enq .int { text-align:right; vertical-align:bottom; font-size:10px; letter-spacing:2px; font-weight:bold; }
+                        .o_enq .int span { border:1px solid #000; padding:2px 7px; }
+                        .o_enq .hero td { padding:10px 0 8px; }
+                        .o_enq .ref { font-size:17px; font-weight:bold; }
+                        .o_enq .name { font-size:14px; margin-top:2px; color:#222; }
+                        .o_enq .meta { text-align:right; font-size:11px; color:#222; line-height:17px; white-space:nowrap; }
+                        .o_enq .pipe td { text-align:center; font-size:9.5px; padding:5px 2px; border:1px solid #bbb; color:#888; }
+                        .o_enq .pipe td.done { color:#222; }
+                        .o_enq .pipe td.cur { border:2px solid #000; color:#000; font-weight:bold; background:#e6e6e6; }
+                        .o_enq .box { margin-top:12px; }
+                        .o_enq .box th.hd, .o_enq .grid th.hd { background:#d9d9d9; border:1px solid #888; color:#000; font-size:11px; font-weight:bold; letter-spacing:1.5px; text-align:left; padding:5px 7px; }
+                        .o_enq .box td { border:1px solid #a6a6a6; padding:4px 7px; font-size:11.5px; }
+                        .o_enq .box td.k { background:#f2f2f2; color:#222; font-weight:bold; width:40%; white-space:nowrap; }
+                        .o_enq .box td.v { font-weight:bold; color:#000; }
+                        .o_enq .grid { margin-top:12px; }
+                        .o_enq .grid th.col { background:#f2f2f2; border:1px solid #a6a6a6; color:#222; font-size:10.5px; font-weight:bold; text-align:left; padding:4px 5px; }
+                        .o_enq .grid td { border:1px solid #a6a6a6; padding:4px 5px; font-size:11px; color:#000; }
+                        .o_enq .note { border:1px solid #a6a6a6; min-height:46px; padding:6px; font-size:11.5px; }
+                        .o_enq .sign td { padding-top:50px; text-align:center; font-size:11px; color:#000; }
+                        .o_enq .sign span { display:block; border-top:1px solid #000; margin:0 18px; padding-top:3px; }
+                        .o_enq td.note { height:46px; vertical-align:top; }
+                        .o_enq .note p { margin:0 0 4px; }
+                    </style>
+                    <div class="page o_enq">
+                        <table class="top">
+                            <tr>
+                                <td class="ttl">ENQUIRY SHEET</td>
+                                <td class="int"><span>INTERNAL</span></td>
+                            </tr>
+                        </table>
+
+                        <table class="hero">
+                            <tr>
+                                <td>
+                                    <div class="ref" t-out="o.enquiry_ref or 'Draft enquiry'"/>
+                                    <div class="name" t-out="o.name"/>
+                                </td>
+                                <td class="meta">
+                                    Stage: <b t-out="o.stage_id.name or ''"/><br/>
+                                    Created: <span t-field="o.create_date" t-options="{'widget': 'date'}"/>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table class="pipe">
+                            <tr>
+                                <t t-foreach="stages" t-as="st">
+                                    <t t-set="is_cur" t-value="st == o.stage_id"/>
+                                    <t t-set="is_done" t-value="not is_cur and (st.sequence, st.id) &lt; (o.stage_id.sequence, o.stage_id.id)"/>
+                                    <td t-att-class="'cur' if is_cur else ('done' if is_done else '')"><t t-if="is_done">✓ </t><t t-out="st.name"/></td>
+                                </t>
+                            </tr>
+                        </table>
+
+                        <table>
+                            <tr>
+                                <td style="width:49%;">
+                                    <table class="box">
+                                        <tr><th colspan="2" class="hd">ENQUIRY</th></tr>
+                                        <tr><td class="k">Enquiry Sheet</td><td class="v"><span t-if="o.enquiry_sheet_id" t-field="o.enquiry_sheet_id"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Company</td><td class="v"><span t-if="o.company_id" t-field="o.company_id"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Business Unit</td><td class="v"><span t-if="o.business_unit_id" t-field="o.business_unit_id"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Classification</td><td class="v"><span t-if="o.classification" t-field="o.classification"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Sales</td><td class="v"><span t-if="o.sales_person_id" t-field="o.sales_person_id"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Inq. Rcv. Date</td><td class="v"><span t-if="o.receive_date" t-field="o.receive_date"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Sent to Technical</td><td class="v"><span t-if="o.technical_date" t-field="o.technical_date"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Submission Deadline</td><td class="v"><span t-if="o.enquiry_deadline" t-field="o.enquiry_deadline"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Tender / JIH</td><td class="v"><span t-if="o.tender_type" t-field="o.tender_type"/><span t-else="" class="na">—</span></td></tr>
+                                    </table>
+                                </td>
+                                <td style="width:2%;"/>
+                                <td style="width:49%;">
+                                    <table class="box">
+                                        <tr><th colspan="2" class="hd">CUSTOMER AND PROJECT</th></tr>
+                                        <tr><td class="k">Customer Name</td><td class="v"><span t-if="o.partner_id" t-out="o.partner_id.name"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Contact Person</td><td class="v"><span t-if="o.contact_name" t-out="o.contact_name"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Contact Number</td><td class="v"><span t-if="o.phone" t-out="o.phone"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Email</td><td class="v"><span t-if="o.email_from" t-out="o.email_from"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Project</td><td class="v"><span t-if="o.project_name" t-out="o.project_name"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Project Location</td><td class="v"><span t-if="o.project_location" t-out="o.project_location"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Category</td><td class="v"><span t-if="o.work_category" t-out="o.work_category"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Consultant</td><td class="v"><span t-if="o.consultant_id" t-out="o.consultant_id.name"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Main Contractor</td><td class="v"><span t-if="o.main_contractor_id" t-out="o.main_contractor_id.name"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Client / Employer</td><td class="v"><span t-if="o.end_client_id" t-out="o.end_client_id.name"/><span t-else="" class="na">—</span></td></tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table>
+                            <tr>
+                                <td style="width:49%;">
+                                    <table class="box">
+                                        <tr><th colspan="2" class="hd">QUOTATION</th></tr>
+                                        <tr><td class="k">Quo. Ref</td><td class="v"><span t-if="o.quotation_ref" t-out="o.quotation_ref"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Quotation Date</td><td class="v"><span t-if="o.quotation_date" t-field="o.quotation_date"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Amount</td><td class="v"><span t-if="o.expected_revenue" t-field="o.expected_revenue" t-options="{'widget': 'monetary', 'display_currency': o.company_currency}"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">Status</td><td class="v"><span t-if="o.enquiry_status" t-out="o.enquiry_status"/><span t-else="" class="na">—</span></td></tr>
+                                    </table>
+                                </td>
+                                <td style="width:2%;"/>
+                                <td style="width:49%;">
+                                    <table class="box">
+                                        <tr><th colspan="2" class="hd">LOI / LPO</th></tr>
+                                        <tr><td class="k">LOI Date</td><td class="v"><span t-if="o.loi_date" t-field="o.loi_date"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">LPO No.</td><td class="v"><span t-if="o.lpo_ref" t-out="o.lpo_ref"/><span t-else="" class="na">—</span></td></tr>
+                                        <tr><td class="k">LPO Date</td><td class="v"><span t-if="o.lpo_date" t-field="o.lpo_date"/><span t-else="" class="na">—</span></td></tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <t t-if="o.estimation_ids">
+                            <table class="grid">
+                                <thead>
+                                    <tr><th colspan="6" class="hd">ESTIMATIONS (<t t-out="len(o.estimation_ids)"/>)</th></tr>
+                                    <tr>
+                                        <th class="col">Reference</th><th class="col">Rev.</th><th class="col">Date</th><th class="col">Type</th><th class="col">Status</th>
+                                        <th class="col r">Amount (<t t-out="o.company_currency.name"/>)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.estimation_ids.sorted(lambda e: (e.date, e.id))" t-as="est">
+                                        <td t-out="est.name"/>
+                                        <td t-out="est.revision_label or ''"/>
+                                        <td><span t-field="est.date"/></td>
+                                        <td><span t-field="est.estimation_type"/></td>
+                                        <td><span t-field="est.state"/></td>
+                                        <td class="r"><span t-field="est.amount_untaxed" t-options="{'widget': 'float', 'precision': 2}"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <table style="page-break-inside:avoid;">
+                            <tr>
+                                <td style="width:49%;">
+                                    <table class="box">
+                                        <tr><th class="hd">REMARKS</th></tr>
+                                        <tr><td class="note"><span t-if="o.enquiry_remarks" t-field="o.enquiry_remarks"/></td></tr>
+                                    </table>
+                                </td>
+                                <td style="width:2%;"/>
+                                <td style="width:49%;">
+                                    <table class="box">
+                                        <tr><th class="hd">ENQUIRY DETAILS</th></tr>
+                                        <tr><td class="note"><div t-if="o.description" t-field="o.description"/></td></tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <table class="sign" style="page-break-inside:avoid;">
+                            <tr>
+                                <td><span>Prepared By</span></td>
+                                <td><span>Checked By</span></td>
+                                <td><span>Approved By</span></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

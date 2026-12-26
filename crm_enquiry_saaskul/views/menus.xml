@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_enquiry_from_email" model="ir.actions.act_window">
+        <field name="name">Enquiries From Email</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="domain">[('type', '=', 'opportunity'), ('from_email', '=', True)]</field>
+        <field name="context">{'default_type': 'opportunity'}</field>
+        <field name="search_view_id" ref="view_enquiry_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('view_enquiry_list')}),
+            (0, 0, {'sequence': 2, 'view_mode': 'kanban', 'view_id': ref('view_enquiry_kanban')}),
+            (0, 0, {'sequence': 3, 'view_mode': 'form', 'view_id': ref('view_enquiry_form')}),
+            (0, 0, {'sequence': 4, 'view_mode': 'pivot', 'view_id': ref('view_enquiry_pivot')}),
+            (0, 0, {'sequence': 5, 'view_mode': 'graph', 'view_id': ref('view_enquiry_graph')})]"/>
+    </record>
+    <record id="action_crm_dashboard" model="ir.actions.client">
+        <field name="name">Enquiry Dashboard</field>
+        <field name="tag">crm_enquiry_saaskul.dashboard</field>
+    </record>
+
+    <menuitem id="menu_crm_enquiries_root" name="Enquiry CRM" web_icon="crm_enquiry_saaskul,static/description/icon.png" sequence="7" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_crm_dashboard" name="Dashboard" parent="menu_crm_enquiries_root" action="action_crm_dashboard" sequence="1" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_enquiries" name="Enquiries" parent="menu_crm_enquiries_root" sequence="10" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_enquiry_all" name="All Enquiries" parent="menu_enquiries" action="action_enquiry_all" sequence="1" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_enquiry_from_email" name="From Email" parent="menu_enquiries" action="action_enquiry_from_email" sequence="2" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_enquiry_import" name="Import Excel" parent="menu_enquiries" action="action_enquiry_import" sequence="30" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_enquiry_pipeline" name="Pipeline" parent="menu_crm_enquiries_root" action="action_enquiry_pipeline" sequence="20" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_estimation" name="Estimation &amp; Quotation" parent="menu_crm_enquiries_root" sequence="30" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_estimation_all" name="Estimations" parent="menu_estimation" action="action_estimation" sequence="1" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_estimation_door" name="Door Quotation Calculator" parent="menu_estimation" action="action_estimation_door" sequence="2" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_estimation_approval" name="Budget Sheet Approvals" parent="menu_estimation" action="action_estimation_approval" sequence="3" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_enquiry_quotations" name="Quotations" parent="menu_estimation" action="action_enquiry_quotations" sequence="4" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_enquiry_orders" name="Sales Orders (LPO)" parent="menu_estimation" action="action_enquiry_orders" sequence="5" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_enquiry_customers" name="Customers" parent="menu_crm_enquiries_root" action="base.action_partner_form" sequence="35" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_crm_reports" name="Reports" parent="menu_crm_enquiries_root" sequence="50" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_enquiry_analysis" name="Enquiry Analysis" parent="menu_crm_reports" action="action_enquiry_analysis" sequence="1" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_estimation_analysis" name="Estimation Analysis" parent="menu_crm_reports" action="action_estimation_analysis" sequence="2" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_crm_setup" name="Setup" parent="menu_crm_enquiries_root" sequence="90" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_enquiry_sheets" name="Enquiry Sheets" parent="menu_crm_setup" action="action_enquiry_sheet" sequence="2" groups="crm_enquiry_saaskul.group_management_approval"/>
+    <menuitem id="menu_enquiry_salespersons" name="Sales Persons" parent="menu_crm_setup" action="action_enquiry_salesperson" sequence="3" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_door_rates" name="Standard Door Rates" parent="menu_crm_setup" action="action_door_rate" sequence="4" groups="crm_enquiry_saaskul.group_management_approval"/>
+    <menuitem id="menu_enquiry_mailbox" name="Enquiry Mailbox" parent="menu_crm_setup" action="action_enquiry_mailbox" sequence="5" groups="base.group_system"/>
+    <menuitem id="menu_outgoing_email" name="Outgoing Email" parent="menu_crm_setup" action="action_outgoing_email" sequence="6" groups="base.group_system"/>
+    <record id="action_bu_enquiries" model="ir.actions.act_window">
+        <field name="name">Enquiries by Business Unit</field>
+        <field name="res_model">crm.lead</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="domain">[('type', '=', 'opportunity')]</field>
+        <field name="context">{'default_type': 'opportunity', 'search_default_group_unit': 1}</field>
+        <field name="search_view_id" ref="view_enquiry_search"/>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'sequence': 1, 'view_mode': 'list', 'view_id': ref('view_enquiry_list')}),
+            (0, 0, {'sequence': 2, 'view_mode': 'kanban', 'view_id': ref('view_enquiry_kanban')}),
+            (0, 0, {'sequence': 3, 'view_mode': 'form', 'view_id': ref('view_enquiry_form')}),
+            (0, 0, {'sequence': 4, 'view_mode': 'pivot', 'view_id': ref('view_enquiry_pivot')}),
+            (0, 0, {'sequence': 5, 'view_mode': 'graph', 'view_id': ref('view_enquiry_graph')})]"/>
+    </record>
+    <record id="action_bu_estimations" model="ir.actions.act_window">
+        <field name="name">Estimations by Business Unit</field>
+        <field name="res_model">enquiry.estimation</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_group_unit': 1}</field>
+    </record>
+
+    <menuitem id="menu_business_unit_root" name="Business Units" parent="menu_crm_enquiries_root" sequence="40" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_business_units" name="All Business Units" parent="menu_business_unit_root" action="action_business_unit" sequence="1" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_bu_projects" name="Projects by Business Unit" parent="menu_business_unit_root" action="action_bu_projects" sequence="2" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_bu_enquiries" name="Enquiries by Business Unit" parent="menu_business_unit_root" action="action_bu_enquiries" sequence="3" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+    <menuitem id="menu_bu_estimations" name="Estimations by Business Unit" parent="menu_business_unit_root" action="action_bu_estimations" sequence="4" groups="crm_enquiry_saaskul.group_crm_enquiries_user"/>
+
+</odoo>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A starting point: rename, add or archive them in Setup. An upgrade never overwrites your changes. -->
+<odoo noupdate="1">
+    <record id="bu_ops" model="enquiry.business.unit">
+        <field name="sequence">1</field>
+        <field name="code">OPS</field>
+        <field name="name">Doors and Openings</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="bu_fab" model="enquiry.business.unit">
+        <field name="sequence">2</field>
+        <field name="code">FAB</field>
+        <field name="name">Fabrication</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="bu_fac" model="enquiry.business.unit">
+        <field name="sequence">3</field>
+        <field name="code">FAC</field>
+        <field name="name">Facade and Interiors</field>
+        <field name="company_id" ref="base.main_company"/>
+    </record>
+    <record id="sheet_doors" model="enquiry.sheet">
+        <field name="sequence">1</field>
+        <field name="name">Doors</field>
+        <field name="ref_code">DOR</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="business_unit_id" ref="bu_ops"/>
+        <field name="estimation_type">door</field>
+        <field name="keywords">door, doors, hardware, shutter, hatch, ironmongery</field>
+    </record>
+    <record id="sheet_fabrication" model="enquiry.sheet">
+        <field name="sequence">2</field>
+        <field name="name">Fabrication</field>
+        <field name="ref_code">FAB</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="business_unit_id" ref="bu_fab"/>
+        <field name="estimation_type">general</field>
+        <field name="keywords">fabrication, staircase, handrail, steel structure, grating, pipe rack</field>
+    </record>
+    <record id="sheet_cladding" model="enquiry.sheet">
+        <field name="sequence">3</field>
+        <field name="name">Cladding and Glazing</field>
+        <field name="ref_code">CLD</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="business_unit_id" ref="bu_fac"/>
+        <field name="estimation_type">general</field>
+        <field name="keywords">cladding, facade, glazing, curtain wall, glass, aluminium, aluminum</field>
+    </record>
+    <record id="sheet_ceilings" model="enquiry.sheet">
+        <field name="sequence">4</field>
+        <field name="name">Ceilings</field>
+        <field name="ref_code">CEI</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="business_unit_id" ref="bu_fac"/>
+        <field name="estimation_type">general</field>
+        <field name="keywords">ceiling, ceilings, baffle, acoustic, clip-in, lay-in</field>
+    </record>
+    <record id="sheet_general" model="enquiry.sheet">
+        <field name="sequence">5</field>
+        <field name="name">General Supply</field>
+        <field name="ref_code">GEN</field>
+        <field name="company_id" ref="base.main_company"/>
+        <field name="business_unit_id" ref="bu_ops"/>
+        <field name="estimation_type">general</field>
+        <field name="keywords">supply, material, spare, maintenance</field>
+    </record>
+</odoo>
