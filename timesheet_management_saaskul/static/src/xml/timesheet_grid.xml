@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates>
+    <div t-name="timesheet_management_saaskul.Buttons" class="o_tsm_toolbar">
+        <button type="button" class="btn btn-primary o_tsm_edit">Edit</button>
+        <button type="button" class="btn btn-primary o_tsm_save">Save</button>
+        <button type="button" class="btn btn-secondary o_tsm_discard">Discard</button>
+        <button type="button" class="btn btn-primary o_tsm_expand">Expand</button>
+        <button type="button" class="btn btn-primary o_tsm_excel_all">Excel (all)</button>
+        <button type="button" class="btn btn-primary o_tsm_add_line">Add a line</button>
+        <span class="o_tsm_nav">
+            <button type="button" class="btn btn-primary o_tsm_prev" title="Previous" aria-label="Previous"><i class="fa fa-arrow-left"/></button>
+            <button type="button" class="btn btn-primary o_tsm_today">Today</button>
+            <button type="button" class="btn btn-primary o_tsm_next" title="Next" aria-label="Next"><i class="fa fa-arrow-right"/></button>
+        </span>
+        <span class="o_tsm_spans">
+            <button type="button" class="btn btn-secondary o_tsm_span" data-span="month">Month</button>
+            <button type="button" class="btn btn-secondary o_tsm_span" data-span="week">Week</button>
+        </span>
+        <select class="custom-select o_tsm_month_select" title="Month">
+            <option t-foreach="months" t-as="month" t-att-value="month[0]"><t t-esc="month[1]"/></option>
+        </select>
+        <select class="custom-select o_tsm_year_select" title="Year"/>
+        <button type="button" class="btn btn-primary o_tsm_project_wise">Show Project Wise</button>
+    </div>
+
+    <div t-name="timesheet_management_saaskul.Grid" class="o_tsm_scroll">
+        <t t-set="edit" t-value="view.editing and state.can_edit"/>
+        <t t-set="supplierSheet" t-value="state.mode === 'supplier'"/>
+        <table class="o_tsm_grid">
+            <thead>
+                <tr>
+                    <th class="o_tsm_lead o_tsm_c1 o_tsm_all" title="Fold / unfold all">
+                        <i t-att-class="'fa ' + (view.allOpen() ? 'fa-caret-down' : 'fa-caret-right')"/> #
+                    </th>
+                    <th class="o_tsm_lead o_tsm_c2">Emp ID</th>
+                    <th class="o_tsm_lead o_tsm_c3">Employee</th>
+                    <th class="o_tsm_lead o_tsm_c4">Desig</th>
+                    <th class="o_tsm_lead o_tsm_c5">Project<span class="o_tsm_month" t-esc="view.monthLabel()"/></th>
+                    <th t-foreach="state.cols" t-as="col" t-att-title="col.title"
+                        t-att-class="'o_tsm_day' + (col.off ? ' o_tsm_sunday' : '') + (col.today ? ' o_tsm_today' : '')">
+                        <div class="o_tsm_dow" t-esc="col.dow"/>
+                        <div class="o_tsm_date" t-esc="col.day"/>
+                    </th>
+                    <th class="o_tsm_total">Total</th>
+                </tr>
+            </thead>
+            <tbody t-foreach="state.sections" t-as="section">
+                <t t-set="sectionIndex" t-value="section_index"/>
+                <t t-set="open" t-value="view.isOpen(section)"/>
+                <tr class="o_tsm_project" t-att-data-section="sectionIndex" t-att-title="open ? 'Click to fold' : 'Click to unfold'">
+                    <td class="o_tsm_lead o_tsm_merge" colspan="3">
+                        <div t-att-title="section.name">
+                            <i t-att-class="'fa ' + (open ? 'fa-caret-down' : 'fa-caret-right')"/>
+                            <span class="o_tsm_project_name" t-esc="section.name"/>
+                        </div>
+                    </td>
+                    <td class="o_tsm_lead o_tsm_count" colspan="2">
+                        <div class="o_tsm_actions">
+                            <span><t t-esc="view.employees(section.rows)"/> emp<b t-if="supplierSheet" class="o_tsm_sum" title="Total hours"><t t-esc="format(view.total(section.rows))"/> hrs</b></span>
+                            <span t-if="!state.grouped">
+                                <button type="button" class="btn btn-light o_tsm_excel" title="Excel of this table">Excel</button>
+                                <button type="button" class="btn btn-light o_tsm_print" title="Print this table">Print</button>
+                            </span>
+                        </div>
+                    </td>
+                    <td t-foreach="view.dayTotals(section.rows)" t-as="hours" class="o_tsm_sumcell"><t t-if="hours" t-esc="format(hours)"/></td>
+                    <td class="o_tsm_total"><t t-if="view.total(section.rows)" t-esc="format(view.total(section.rows))"/></td>
+                </tr>
+                <t t-if="open">
+                    <t t-foreach="view.lines(section)" t-as="line">
+                        <tr t-if="line.supplier" class="o_tsm_supplier" t-att-data-key="line.key" t-att-title="line.open ? 'Click to fold' : 'Click to unfold'">
+                            <td class="o_tsm_lead o_tsm_merge" colspan="3">
+                                <div t-att-title="line.supplier">
+                                    <i t-att-class="'fa ' + (line.open ? 'fa-caret-down' : 'fa-caret-right')"/>
+                                    <span class="o_tsm_supplier_name" t-esc="line.supplier"/>
+                                </div>
+                            </td>
+                            <td class="o_tsm_lead o_tsm_count" colspan="2">
+                                <div><t t-esc="view.employees(line.rows)"/> emp<b class="o_tsm_sum" title="Total hours"><t t-esc="format(view.total(line.rows))"/> hrs</b></div>
+                            </td>
+                            <td t-foreach="view.dayTotals(line.rows)" t-as="hours" class="o_tsm_sumcell"><t t-if="hours" t-esc="format(hours)"/></td>
+                            <td class="o_tsm_total"><t t-if="view.total(line.rows)" t-esc="format(view.total(line.rows))"/></td>
+                        </tr>
+                        <tr t-else="" class="o_tsm_row" t-att-data-section="sectionIndex" t-att-data-row="line.index">
+                            <t t-set="row" t-value="line.row"/>
+                            <td class="o_tsm_lead o_tsm_c1"><t t-esc="line.no"/></td>
+                            <td class="o_tsm_lead o_tsm_c2 o_tsm_link" title="Open the employee">
+                                <div class="o_tsm_id">
+                                    <span t-att-class="row.code ? '' : 'o_tsm_no_code'" t-att-title="row.code"><t t-esc="row.code || '+ ID'"/></span>
+                                    <button t-if="!row.added" type="button" class="btn btn-success o_tsm_wa" title="Send this month on WhatsApp">WA</button>
+                                </div>
+                            </td>
+                            <td class="o_tsm_lead o_tsm_c3 o_tsm_link"><div t-att-title="row.name + ' - click to open the timesheet lines'" t-esc="view.employeeName(row)"/></td>
+                            <td class="o_tsm_lead o_tsm_c4"><div t-att-title="row.desig" t-esc="row.desig"/></td>
+                            <td class="o_tsm_lead o_tsm_c5 o_tsm_link"><div t-att-title="row.project[1]" t-esc="row.project[1]"/></td>
+                            <td t-foreach="row.cells" t-as="cell"
+                                t-att-class="'o_tsm_cell' + (state.cols[cell_index].off ? ' o_tsm_off' : '') + (state.cols[cell_index].today ? ' o_tsm_now' : '') + (cell.orig ? ' o_tsm_changed' : '')">
+                                <input t-if="edit and !cell.ro" type="text" autocomplete="off" t-att-class="'o_tsm_input' + (cell.l and !cell.v ? ' o_tsm_status' : '')" t-att-data-col="cell_index" t-att-value="view.cellText(cell)" t-att-aria-label="row.name + ' ' + state.cols[cell_index].title"/>
+                                <span t-else="" t-att-class="cell.l and !cell.v ? 'o_tsm_status' : ''"><t t-esc="view.cellText(cell)"/></span>
+                            </td>
+                            <td class="o_tsm_total"><t t-if="view.total([row])" t-esc="format(view.total([row]))"/></td>
+                        </tr>
+                    </t>
+                    <tr t-if="edit" class="o_tsm_add" t-att-data-section="sectionIndex">
+                        <td class="o_tsm_lead o_tsm_merge" colspan="3"><a href="#" class="o_tsm_add_link"><i class="fa fa-plus"/> Add a line</a></td>
+                        <td class="o_tsm_lead o_tsm_count" colspan="2"/>
+                        <td t-att-colspan="state.cols.length + 1"/>
+                    </tr>
+                </t>
+            </tbody>
+            <tfoot t-if="state.sections.length">
+                <t t-set="rows" t-value="view.allRows()"/>
+                <t t-set="totals" t-value="view.dayTotals(rows)"/>
+                <tr>
+                    <td class="o_tsm_lead o_tsm_merge" colspan="3">Total</td>
+                    <td class="o_tsm_lead o_tsm_count" colspan="2" title="Employees in this list, each one counted once"><t t-esc="view.employees(rows)"/> employees</td>
+                    <td t-foreach="totals" t-as="hours" class="o_tsm_bar_cell">
+                        <div class="o_tsm_bar" t-attf-style="height: #{view.bar(hours, totals)}%"/>
+                        <span class="o_tsm_bar_text"><t t-if="hours" t-esc="format(hours)"/></span>
+                    </td>
+                    <td class="o_tsm_total"><t t-if="view.total(rows)" t-esc="format(view.total(rows))"/></td>
+                </tr>
+            </tfoot>
+        </table>
+        <div t-if="!state.sections.length" class="o_tsm_empty">
+            <p><b>No timesheet in <t t-esc="view.monthLabel()"/></b></p>
+            <p t-if="state.can_edit">Click <b>Add a line</b> to enter the first hours of an employee in a project.</p>
+            <p t-elif="supplierSheet">The hours are entered in All Timesheets - Clients.</p>
+        </div>
+    </div>
+
+    <div t-name="timesheet_management_saaskul.Remove">
+        <p><b t-esc="row.name"/> - <t t-esc="row.project[1]"/></p>
+        <p>Time recorded in <t t-esc="info.month"/>:</p>
+        <ul>
+            <li><t t-esc="info.days"/> days, <t t-esc="format(info.hours)"/> hours</li>
+            <li t-if="info.status_days"><t t-esc="info.status_days"/> days with a status (absent, off ...)</li>
+        </ul>
+        <label class="o_tsm_remove_check"><input type="checkbox"/> Yes, delete this time and remove the employee</label>
+    </div>
+
+    <div t-name="timesheet_management_saaskul.WhatsApp" class="o_tsm_wa_dialog">
+        <label>WhatsApp number (saved on the employee)</label>
+        <input type="text" class="form-control" placeholder="9715xxxxxxxx" t-att-value="data.phone"/>
+        <img t-att-src="data.image" t-att-alt="row.name"/>
+    </div>
+</templates>

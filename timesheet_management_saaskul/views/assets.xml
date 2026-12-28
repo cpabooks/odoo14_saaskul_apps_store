@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="assets_backend" name="Timesheet grid (Community) assets" inherit_id="web.assets_backend">
+        <xpath expr="." position="inside">
+            <link rel="stylesheet" type="text/css" href="/timesheet_management_saaskul/static/src/css/timesheet_grid.css"/>
+            <script type="text/javascript" src="/timesheet_management_saaskul/static/src/js/timesheet_hours.js"/>
+            <script type="text/javascript" src="/timesheet_management_saaskul/static/src/js/timesheet_grid.js"/>
+        </xpath>
+    </template>
+</odoo>

@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Clients: project > employee > days, time is entered here -->
+    <record id="timesheet_view_clients" model="ir.ui.view">
+        <field name="name">account.analytic.line.tsm.timesheet.clients</field>
+        <field name="model">account.analytic.line</field>
+        <field name="arch" type="xml">
+            <ts_sheet string="Timesheets"/>
+        </field>
+    </record>
+    <record id="action_timesheets_clients" model="ir.actions.act_window">
+        <field name="name">All Timesheets - Clients</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">ts_sheet</field>
+        <field name="view_id" ref="timesheet_view_clients"/>
+        <field name="search_view_id" ref="hr_timesheet.hr_timesheet_line_search"/>
+        <field name="domain">[('project_id', '!=', False)]</field>
+        <field name="context">{'ts_mode': 'client'}</field>
+    </record>
+    <menuitem id="menu_timesheets_clients"
+              name="All Timesheets - Clients"
+              parent="hr_timesheet.menu_hr_time_tracking"
+              action="action_timesheets_clients"
+              sequence="11"
+              groups="hr_timesheet.group_hr_timesheet_approver"/>
+
+    <!-- Suppliers: the same time under the supplier of each employee, read only -->
+    <record id="timesheet_view_suppliers" model="ir.ui.view">
+        <field name="name">account.analytic.line.tsm.timesheet.suppliers</field>
+        <field name="model">account.analytic.line</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <ts_sheet string="Timesheets" create="false" edit="false" delete="false"/>
+        </field>
+    </record>
+    <record id="action_timesheets_suppliers" model="ir.actions.act_window">
+        <field name="name">All Timesheets - Suppliers</field>
+        <field name="res_model">account.analytic.line</field>
+        <field name="view_mode">ts_sheet</field>
+        <field name="view_id" ref="timesheet_view_suppliers"/>
+        <field name="search_view_id" ref="hr_timesheet.hr_timesheet_line_search"/>
+        <field name="domain">[('project_id', '!=', False)]</field>
+        <field name="context">{'ts_mode': 'supplier'}</field>
+    </record>
+    <menuitem id="menu_timesheets_suppliers"
+              name="All Timesheets - Suppliers"
+              parent="hr_timesheet.menu_hr_time_tracking"
+              action="action_timesheets_suppliers"
+              sequence="12"
+              groups="hr_timesheet.group_hr_timesheet_approver"/>
+
+    <!-- Lines of an employee, opened from the grid -->
+    <record id="timesheet_lines_tree" model="ir.ui.view">
+        <field name="name">account.analytic.line.tsm.lines.tree</field>
+        <field name="model">account.analytic.line</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <tree string="Employee Timesheet" editable="top" default_order="date desc">
+                <field name="company_id" invisible="1" force_save="1"/>
+                <field name="date"/>
+                <field name="employee_id" required="1" options="{'no_create': True}"/>
+                <field name="project_id" required="1" options="{'no_create': True}"
+                       domain="[('allow_timesheets', '=', True)]"/>
+                <field name="task_id" options="{'no_create': True, 'no_open': True}"
+                       domain="[('project_id', '=', project_id)]"/>
+                <field name="timesheet_day_code"/>
+                <field name="unit_amount" string="Hrs. Spent" widget="float_time" sum="Total"/>
+                <field name="name" optional="hide" required="0"/>
+            </tree>
+        </field>
+    </record>
+    <record id="timesheet_lines_tree_readonly" model="ir.ui.view">
+        <field name="name">account.analytic.line.tsm.lines.tree.readonly</field>
+        <field name="model">account.analytic.line</field>
+        <field name="priority">201</field>
+        <field name="arch" type="xml">
+            <tree string="Employee Timesheet" create="false" edit="false" delete="false" import="false" default_order="date desc">
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="project_id"/>
+                <field name="task_id"/>
+                <field name="timesheet_day_code"/>
+                <field name="unit_amount" string="Hrs. Spent" widget="float_time" sum="Total"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Add a line button of the grid -->
+    <record id="timesheet_add_line_form" model="ir.ui.view">
+        <field name="name">account.analytic.line.tsm.add.line.form</field>
+        <field name="model">account.analytic.line</field>
+        <field name="priority">200</field>
+        <field name="arch" type="xml">
+            <form string="Add a line">
+                <group>
+                    <group>
+                        <field name="company_id" invisible="1" force_save="1"/>
+                        <field name="project_id" required="1" options="{'no_create_edit': True}"
+                               domain="[('allow_timesheets', '=', True)]"/>
+                        <field name="task_id" options="{'no_create': True, 'no_open': True}"
+                               domain="[('project_id', '=', project_id)]"/>
+                        <field name="employee_id" required="1"/>
+                    </group>
+                    <group>
+                        <field name="date" required="1"/>
+                        <field name="unit_amount" string="Hours" widget="float_time"/>
+                        <field name="name" string="Description" required="0"/>
+                    </group>
+                </group>
+            </form>
+        </field>
+    </record>
+</odoo>
