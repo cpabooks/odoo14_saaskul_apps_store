@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="timesheet_management_saaskul.View">
+<div t-att-class="props.className" t-ref="root">
+    <Layout className="'o_tsm_view'" display="props.display">
+        <t t-set-slot="control-panel-additional-actions"><CogMenu/></t>
+        <t t-set-slot="layout-actions"><SearchBar toggler="searchBarToggler"/></t>
+        <t t-set-slot="control-panel-navigation-additional">
+            <t t-component="searchBarToggler.component" t-props="searchBarToggler.props"/>
+        </t>
+        <div class="o_tsm_toolbar">
+            <button t-if="data.can_edit and !editing" type="button" class="btn btn-primary o_tsm_edit" t-on-click="() => this.startEdit()">Edit</button>
+            <t t-if="this.edit">
+                <button type="button" class="btn btn-primary o_tsm_save" t-att-disabled="saving" t-on-click="() => this.save()">Save<t t-if="this.dirty"> (<t t-out="this.dirty"/>)</t></button>
+                <button type="button" class="btn btn-secondary o_tsm_discard" t-att-disabled="saving" t-on-click="() => this.discard()">Discard</button>
+            </t>
+            <button type="button" class="btn btn-primary o_tsm_expand" t-on-click="() => this.toggleAll()"><t t-if="this.allOpen">Fold</t><t t-else="">Expand</t></button>
+            <button t-if="!data.grouped" type="button" class="btn btn-primary o_tsm_excel_all" t-on-click="() => this.excel()">Excel (all)</button>
+            <button t-if="data.can_edit and !editing" type="button" class="btn btn-primary o_tsm_add_line" t-on-click="() => this.addLine()">Add a line</button>
+            <span class="o_tsm_nav">
+                <button type="button" class="btn btn-primary o_tsm_prev" title="Previous" aria-label="Previous" t-on-click="() => this.move(-1)"><i class="fa fa-arrow-left"/></button>
+                <button type="button" class="btn btn-primary o_tsm_today_btn" t-on-click="() => this.today()">Today</button>
+                <button type="button" class="btn btn-primary o_tsm_next" title="Next" aria-label="Next" t-on-click="() => this.move(1)"><i class="fa fa-arrow-right"/></button>
+            </span>
+            <span class="o_tsm_spans">
+                <button type="button" t-attf-class="btn btn-secondary o_tsm_span #{span === 'month' ? 'active' : ''}" t-on-click="() => this.reload({span: 'month'})">Month</button>
+                <button type="button" t-attf-class="btn btn-secondary o_tsm_span #{span === 'week' ? 'active' : ''}" t-on-click="() => this.reload({span: 'week'})">Week</button>
+            </span>
+            <select class="form-select o_tsm_month_select" title="Month" t-on-change="(ev) => this.pick('month', ev.target.value)">
+                <option t-foreach="months" t-as="month" t-key="month[0]" t-att-value="month[0]" t-att-selected="month[0] === this.shown.month"><t t-out="month[1]"/></option>
+            </select>
+            <select class="form-select o_tsm_year_select" title="Year" t-on-change="(ev) => this.pick('year', ev.target.value)">
+                <option t-foreach="this.years" t-as="year" t-key="year" t-att-value="year" t-att-selected="year === this.shown.year"><t t-out="year"/></option>
+            </select>
+            <button t-if="mode === 'supplier' and !data.grouped" type="button" class="btn btn-primary o_tsm_project_wise" t-on-click="() => this.toggleProjectWise()"><t t-if="projectFirst">Show Supplier Wise</t><t t-else="">Show Project Wise</t></button>
+        </div>
+        <div class="o_tsm_ts">
+    <div class="o_tsm_scroll">
+        <table class="o_tsm_grid">
+            <thead>
+                <tr>
+                    <th class="o_tsm_lead o_tsm_c1 o_tsm_all" t-on-click="() => this.toggleAll()" title="Fold / unfold all">
+                        <i t-att-class="'fa ' + (this.allOpen ? 'fa-caret-down' : 'fa-caret-right')"/> #
+                    </th>
+                    <th class="o_tsm_lead o_tsm_c2">Emp ID</th>
+                    <th class="o_tsm_lead o_tsm_c3">Employee</th>
+                    <th class="o_tsm_lead o_tsm_c4">Desig</th>
+                    <th class="o_tsm_lead o_tsm_c5">Project<span class="o_tsm_month" t-out="this.monthLabel"/></th>
+                    <th t-foreach="data.cols" t-as="col" t-key="col.date" t-att-title="col.title"
+                        t-att-class="'o_tsm_day' + (col.off ? ' o_tsm_sunday' : '') + (col.today ? ' o_tsm_today' : '')">
+                        <div class="o_tsm_dow" t-out="col.dow"/>
+                        <div class="o_tsm_date" t-out="col.day"/>
+                    </th>
+                    <th class="o_tsm_total">Total</th>
+                </tr>
+            </thead>
+            <tbody t-foreach="data.sections" t-as="section" t-key="section.id">
+                <t t-set="open" t-value="this.isOpen(section)"/>
+                <tr class="o_tsm_project" t-on-click="() => this.toggleSection(section)" t-att-title="open ? 'Click to fold' : 'Click to unfold'">
+                    <td class="o_tsm_lead o_tsm_merge" colspan="3">
+                        <div t-att-title="section.name">
+                            <i t-att-class="'fa ' + (open ? 'fa-caret-down' : 'fa-caret-right')"/>
+                            <span class="o_tsm_project_name" t-out="section.name"/>
+                        </div>
+                    </td>
+                    <td class="o_tsm_lead o_tsm_count" colspan="2">
+                        <div class="o_tsm_actions">
+                            <span><t t-out="this.employees(section.rows)"/> emp<b t-if="mode === 'supplier'" class="o_tsm_sum" title="Total hours"><t t-out="format(this.total(section.rows))"/> hrs</b></span>
+                            <span t-if="!data.grouped">
+                                <button type="button" class="btn btn-light o_tsm_excel" t-on-click.stop="() => this.excel(section.id)" title="Excel of this table">Excel</button>
+                                <button type="button" class="btn btn-light o_tsm_print" t-on-click.stop="() => this.print(section.id)" title="Print this table">Print</button>
+                            </span>
+                        </div>
+                    </td>
+                    <td t-foreach="this.dayTotals(section.rows)" t-as="hours" t-key="hours_index" class="o_tsm_sumcell"><t t-out="this.hours(hours)"/></td>
+                    <td class="o_tsm_total"><t t-if="this.total(section.rows)" t-out="format(this.total(section.rows))"/></td>
+                </tr>
+                <t t-if="open">
+                    <t t-foreach="this.lines(section)" t-as="line" t-key="data.start + line.id">
+                        <tr t-if="line.supplier" class="o_tsm_supplier" t-on-click="() => this.toggleSupplier(line.key)" t-att-title="line.open ? 'Click to fold' : 'Click to unfold'">
+                            <td class="o_tsm_lead o_tsm_merge" colspan="3">
+                                <div t-att-title="line.supplier">
+                                    <i t-att-class="'fa ' + (line.open ? 'fa-caret-down' : 'fa-caret-right')"/>
+                                    <span class="o_tsm_supplier_name" t-out="line.supplier"/>
+                                </div>
+                            </td>
+                            <td class="o_tsm_lead o_tsm_count" colspan="2">
+                                <div><t t-out="this.employees(line.rows)"/> emp<b class="o_tsm_sum" title="Total hours"><t t-out="format(this.total(line.rows))"/> hrs</b></div>
+                            </td>
+                            <td t-foreach="this.dayTotals(line.rows)" t-as="hours" t-key="hours_index" class="o_tsm_sumcell"><t t-out="this.hours(hours)"/></td>
+                            <td class="o_tsm_total"><t t-if="this.total(line.rows)" t-out="format(this.total(line.rows))"/></td>
+                        </tr>
+                        <tr t-else="" class="o_tsm_row">
+                            <t t-set="row" t-value="line.row"/>
+                            <td t-on-contextmenu.prevent="(ev) => this.openMenu(ev, row)" class="o_tsm_lead o_tsm_c1"><t t-out="line.no"/></td>
+                            <td t-on-contextmenu.prevent="(ev) => this.openMenu(ev, row)" class="o_tsm_lead o_tsm_c2 o_tsm_link" t-on-click="() => this.openEmployee(row)" title="Open the employee">
+                                <div class="o_tsm_id">
+                                    <span t-att-class="row.code ? '' : 'o_tsm_no_code'" t-att-title="row.code"><t t-out="row.code || '+ ID'"/></span>
+                                    <button t-if="!row.added" type="button" class="btn btn-success o_tsm_wa" t-on-click.stop="() => this.whatsapp(row)" title="Send this month on WhatsApp">WA</button>
+                                </div>
+                            </td>
+                            <td t-on-contextmenu.prevent="(ev) => this.openMenu(ev, row)" class="o_tsm_lead o_tsm_c3 o_tsm_link" t-on-click="() => this.openLines(row)"><div t-att-title="row.name + ' - click to open the timesheet lines'" t-out="this.employeeName(row)"/></td>
+                            <td t-on-contextmenu.prevent="(ev) => this.openMenu(ev, row)" class="o_tsm_lead o_tsm_c4"><div t-att-title="row.desig" t-out="row.desig"/></td>
+                            <td t-on-contextmenu.prevent="(ev) => this.openMenu(ev, row)" class="o_tsm_lead o_tsm_c5 o_tsm_link" t-on-click="() => this.openLines(row)"><div t-att-title="row.project[1]" t-out="row.project[1]"/></td>
+                            <td t-foreach="row.cells" t-as="cell" t-key="cell_index"
+                                t-att-class="'o_tsm_cell' + (data.cols[cell_index].off ? ' o_tsm_off' : '') + (data.cols[cell_index].today ? ' o_tsm_now' : '') + (cell.orig ? ' o_tsm_changed' : '')">
+                                <input t-if="this.edit and !cell.ro" t-on-focus="(ev) => ev.target.select()" t-on-change="(ev) => this.onCell(ev, row, cell_index)" t-on-keydown="(ev) => this.onKeydown(ev, cell_index)" type="text" autocomplete="off" t-att-class="'o_tsm_input' + (cell.l and !cell.v ? ' o_tsm_status' : '')" t-att-data-col="cell_index" t-att-value="this.cellText(cell)" t-att-aria-label="row.name + ' ' + data.cols[cell_index].title"/>
+                                <span t-else="" t-att-class="cell.l and !cell.v ? 'o_tsm_status' : ''"><t t-out="this.cellText(cell)"/></span>
+                            </td>
+                            <td class="o_tsm_total"><t t-if="this.total([row])" t-out="format(this.total([row]))"/></td>
+                        </tr>
+                    </t>
+                    <tr t-if="this.edit" class="o_tsm_add">
+                        <td class="o_tsm_lead o_tsm_merge" colspan="3"><a href="#" class="o_tsm_add_link" t-on-click.prevent="() => this.addRows(section)"><i class="fa fa-plus"/> Add a line</a></td>
+                        <td class="o_tsm_lead o_tsm_count" colspan="2"/>
+                        <td t-att-colspan="data.cols.length + 1"/>
+                    </tr>
+                </t>
+            </tbody>
+            <tfoot t-if="data.sections.length">
+                <t t-set="rows" t-value="this.allRows()"/>
+                <t t-set="totals" t-value="this.dayTotals(rows)"/>
+                <tr>
+                    <td class="o_tsm_lead o_tsm_merge" colspan="3">Total</td>
+                    <td class="o_tsm_lead o_tsm_count" colspan="2" title="Employees in this list, each one counted once"><t t-out="this.employees(rows)"/> employees</td>
+                    <td t-foreach="totals" t-as="hours" t-key="hours_index" class="o_tsm_bar_cell">
+                        <div class="o_tsm_bar" t-attf-style="height: #{this.bar(hours, totals)}%"/>
+                        <span class="o_tsm_bar_text"><t t-out="this.hours(hours)"/></span>
+                    </td>
+                    <td class="o_tsm_total"><t t-if="this.total(rows)" t-out="format(this.total(rows))"/></td>
+                </tr>
+            </tfoot>
+        </table>
+        <div t-if="!data.sections.length" class="o_tsm_empty">
+            <p><b>No timesheet in <t t-out="this.monthLabel"/></b></p>
+            <p t-if="data.can_edit">Click <b>Add a line</b> to enter the first hours of an employee in a project.</p>
+            <p t-elif="mode === 'supplier'">The hours are entered in All Timesheets - Clients.</p>
+        </div>
+    </div>
+        </div>
+        <div t-if="menu" class="o_tsm_menu dropdown-menu show" role="menu" t-att-style="menu.style">
+            <h6 class="dropdown-header" t-out="menu.row.name"/>
+            <a t-if="data.can_open_employee" href="#" class="dropdown-item" role="menuitem" t-on-click.prevent="() => this.fromMenu('openEmployee')"><i class="fa fa-fw fa-pencil"/> Edit Employee</a>
+            <a href="#" class="dropdown-item" role="menuitem" t-on-click.prevent="() => this.fromMenu('openLines')"><i class="fa fa-fw fa-list"/> Show TS</a>
+            <a t-if="data.can_edit" href="#" class="dropdown-item" role="menuitem" t-on-click.prevent="() => this.fromMenu('removeEmployee')"><i class="fa fa-fw fa-trash-o"/> Remove Employee</a>
+        </div>
+    </Layout>
+</div>
+</t>
+
+<t t-name="timesheet_management_saaskul.Remove">
+    <Dialog title.translate="Remove Employee" size="'md'">
+        <p><b t-out="props.row.name"/> - <t t-out="props.row.project[1]"/></p>
+        <p>Time recorded in <t t-out="props.info.month"/>:</p>
+        <ul>
+            <li><t t-out="props.info.days"/> days, <t t-out="this.format(props.info.hours)"/> hours</li>
+            <li t-if="props.info.status_days"><t t-out="props.info.status_days"/> days with a status (absent, off ...)</li>
+        </ul>
+        <label class="o_tsm_remove_check"><input type="checkbox" t-model="state.checked"/> Yes, delete this time and remove the employee</label>
+        <t t-set-slot="footer">
+            <button class="btn btn-danger o_tsm_remove" t-att-disabled="!state.checked" t-on-click="() => this.remove()">Remove Employee</button>
+            <button class="btn btn-secondary" t-on-click="() => this.props.close()">Keep</button>
+        </t>
+    </Dialog>
+</t>
+
+<t t-name="timesheet_management_saaskul.WhatsApp">
+    <Dialog title="`WhatsApp: ${props.row.name}, ${props.data.month}`" size="'md'">
+        <div class="o_tsm_wa_dialog">
+            <label>WhatsApp number (saved on the employee)</label>
+            <input type="text" placeholder="9715xxxxxxxx" t-attf-class="form-control #{state.invalid ? 'is-invalid' : ''}" t-model="state.phone"/>
+            <img t-att-src="props.data.image" t-att-alt="props.row.name"/>
+        </div>
+        <t t-set-slot="footer">
+            <button class="btn btn-primary" t-on-click="() => this.copy()">Copy Image</button>
+            <button class="btn btn-success" t-on-click="() => this.send()">Send WhatsApp</button>
+            <button class="btn btn-secondary" t-on-click="() => this.props.close()">Cancel</button>
+        </t>
+    </Dialog>
+</t>
+</templates>

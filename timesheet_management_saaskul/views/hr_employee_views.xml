@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_timesheet" model="ir.ui.view">
+        <field name="name">hr.employee.form.timesheet.grid</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='work_information']//field[@name='job_title']" position="after">
+                <field name="timesheet_emp_code"/>
+                <field name="labour_supplier_id" options="{'no_create_edit': True}"/>
+                <field name="timesheet_whatsapp"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
